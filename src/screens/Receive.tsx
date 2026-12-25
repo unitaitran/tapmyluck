@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { lookOf, stickerSrc, type Card } from '../card/data'
+import { FACE_MASK, lookOf, stickerSrc, type Card } from '../card/data'
 import { SCENES } from '../card/scenes'
 import { CardView } from '../card/CardView'
 import { Scaled } from '../card/Scaled'
@@ -23,7 +23,7 @@ type State = { step: 'loading' } | { step: 'deleted' } | { step: 'error'; reason
 
 function preload(card: Card) {
   const { figure, bg } = lookOf(card)
-  for (const src of [bg.src, figure?.body, figure?.front, ...(card.face?.on && figure?.face ? [figure.face.mask, figure.face.shade] : []), ...card.stickers.map((s) => s.kind !== 'text' && s.kind !== 'photo' && stickerSrc(s.kind))]) if (src) new Image().src = src
+  for (const src of [bg.src, figure?.body, figure?.front, ...(card.face?.on && figure?.face ? [FACE_MASK, figure.face.body, figure.face.shade] : []), ...card.stickers.map((s) => s.kind !== 'text' && s.kind !== 'photo' && stickerSrc(s.kind))]) if (src) new Image().src = src
 }
 
 export function Receive({ address }: { address: Address }) {

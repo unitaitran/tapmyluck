@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { CHARACTERS, FACE_IDS, SHAPES, SHAPE_IDS, type FaceFrame, type FaceId, type Figure, type ShapeId } from '../card/data'
+import { CHARACTERS, FACE_IDS, FACE_MASK, SHAPES, SHAPE_IDS, type FaceFrame, type FaceId, type ShapeId } from '../card/data'
 import { PhotoCut, maskStyle } from '../card/PhotoCut'
-import { MAX_TILT, MAX_ZOOM, START, angleOf, cutFace, fit, sizeIn, type Photo, type View } from '../lib/facePhoto'
+import { MAX_TILT, MAX_ZOOM, angleOf, autoFit, cutFace, fit, minZoom, sizeIn, type Photo, type View } from '../lib/facePhoto'
 import './FaceEditor.css'
 
 type Pt = { x: number; y: number }
@@ -24,8 +24,10 @@ type Props = {
 
 /** Căn mặt vào khuôn: thấy ngay mặt mình trong nhân vật, kéo và phóng cho vừa */
 export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, onCancel, onDone }: Props) {
-  const [view, setView] = useState<View>(() => fit(photo, initial ?? START))
+  const [view, setView] = useState<View>(() => (initial ? fit(photo, initial, isShape(firstFrame)) : autoFit(photo, isShape(firstFrame))))
   const [frame, setFrame] = useState(firstFrame)
+  /** Dán thành hình thì ảnh phải kín cả ô vuông, gắn vào nhân vật thì chỉ cần kín lỗ mặt */
+  const whole = isShape(frame)
   const [slide, setSlide] = useState<Slide>('zoom')
   const [moving, setMoving] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -34,7 +36,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
   const points = useRef(new Map<number, Pt>())
   const start = useRef<{ view: View; at: Pt; dist: number; angle: number } | null>(null)
 
-  const change = (p: Partial<View>) => setView((v) => fit(photo, { ...v, ...p }))
+  const change = (p: Partial<View>) => setView((v) => fit(photo, { ...v, ...p }, whole))
 
   const [room, setRoom] = useState(0)
   useLayoutEffect(() => {
@@ -52,11 +54,11 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       const step = Math.max(-60, Math.min(60, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY))
-      setView((v) => fit(photo, { ...v, zoom: v.zoom * Math.exp(-step * (e.ctrlKey ? 0.01 : 0.002)) }))
+      setView((v) => fit(photo, { ...v, zoom: v.zoom * Math.exp(-step * (e.ctrlKey ? 0.01 : 0.002)) }, whole))
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }, [photo])
+  }, [photo, whole])
 
   // Một ngón để dời, hai ngón để phóng và xoay quanh điểm giữa hai ngón
   const measure = () => {
@@ -83,7 +85,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
     const m = measure()
     if (!s.dist) return change({ x: s.view.x + m.at.x - s.at.x, y: s.view.y + m.at.y - s.at.y })
     const turn = ((m.angle - s.angle + 540) % 360) - 180
-    const next = fit(photo, { ...s.view, zoom: (s.view.zoom * m.dist) / s.dist, tilt: s.view.tilt + turn })
+    const next = fit(photo, { ...s.view, zoom: (s.view.zoom * m.dist) / s.dist, tilt: s.view.tilt + turn }, whole)
     const k = sizeIn(photo, next).w / sizeIn(photo, s.view).w
     const a = ((next.tilt - s.view.tilt) * Math.PI) / 180
     const [dx, dy] = [(s.view.x - s.at.x) * k, (s.view.y - s.at.y) * k]
@@ -103,6 +105,11 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
     change({ x: view.x + d[0] * 0.02, y: view.y + d[1] * 0.02 })
   }
 
+  const swapTo = (id: FaceFrame) => {
+    setFrame(id)
+    setView((v) => fit(photo, v, isShape(id)))
+  }
+
   const { w, h } = sizeIn(photo, view)
   const pic = (
     <img
@@ -117,16 +124,15 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
   // Khung nhìn rộng hơn khuôn mặt một chút để thấy cả mũ, tai, sừng
   const side = room * (isShape(frame) ? 0.76 : 0.6)
   const who = isShape(frame) ? null : CHARACTERS[frame]
-  const art = who && (who.face as Figure['face'])?.body
   const [fx, fy, fw] = who ? who.face.at : [0, 0, 1]
   const bodyH = who ? (who.box.height / who.box.width) * 100 : 0
-  const whole = who && { left: `${(-fx / fw) * 100}%`, top: `${((-fy * bodyH) / fw)}%`, width: `${100 / fw}%`, height: `${bodyH / fw}%` }
+  const placed = who && { left: `${(-fx / fw) * 100}%`, top: `${((-fy * bodyH) / fw)}%`, width: `${100 / fw}%`, height: `${bodyH / fw}%` }
 
   // Thẻ QR hoặc thẻ lộc che bớt cằm, vẽ ra để khách căn cho khỏi mất miệng
   const unit = who ? (fw * who.box.width) / 100 : 1
   const cover = who && { left: `${(125 - who.box.left - fx * who.box.width) / unit}%`, top: `${(who.slot.top - who.box.top - fy * who.box.height) / unit}%`, width: `${140 / unit}%`, height: `${165 / unit}%`, transform: `rotate(${who.slot.angle}deg)` }
 
-  const range = { zoom: [1, MAX_ZOOM, 0.01], tilt: [-MAX_TILT, MAX_TILT, 0.5], light: [-0.8, 0.8, 0.02] }[slide]
+  const range = { zoom: [minZoom(photo, view, whole), MAX_ZOOM, 0.01], tilt: [-MAX_TILT, MAX_TILT, 0.5], light: [-0.8, 0.8, 0.02] }[slide]
   const shown = { zoom: `${view.zoom.toFixed(1)}×`, tilt: `${Math.round(view.tilt)}°`, light: `${view.light > 0 ? '+' : ''}${Math.round(view.light * 100)}` }[slide]
 
   return (
@@ -139,14 +145,14 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
 
       <div ref={stage} className={`face-stage${moving ? ' is-moving' : ''}`} role="group" aria-label="Kéo để dời ảnh, dùng phím mũi tên cũng được" tabIndex={0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
         <div ref={hole} className="face-frame" style={{ width: side, height: side, top: who ? '3%' : 0 }}>
-          {who && whole ? (
+          {who && placed ? (
             <>
-              <img className="face-body" src={art ?? who.body} alt="" style={whole} />
+              <img className="face-body" src={who.face.body} alt="" style={placed} />
               <div className="face-ghost">{pic}</div>
-              <div className="face-hole face-mask" style={maskStyle(`url(${who.face.mask})`)}>{inner}</div>
+              <div className="face-hole face-mask" style={maskStyle(`url(${FACE_MASK})`)}>{inner}</div>
               <img className="face-shade" src={who.face.shade} alt="" style={{ inset: 0, width: '100%', height: '100%' }} />
               {cover && <div className="face-cover" style={cover}><span>Thẻ che chỗ này</span></div>}
-              {frame === 'lion' && <img className="face-body" src={who.front} alt="" style={whole} />}
+              {frame === 'lion' && <img className="face-body" src={who.front} alt="" style={placed} />}
             </>
           ) : (
             <>
@@ -171,14 +177,14 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
         </label>
         <div className="face-kinds" role="group" aria-label="Gắn vào đâu">
           {FACE_IDS.map((id: FaceId) => (
-            <button key={id} type="button" aria-pressed={frame === id} onClick={() => setFrame(id)}><span><img src={CHARACTERS[id].body} alt="" /></span>{CHARACTERS[id].name}</button>
+            <button key={id} type="button" aria-pressed={frame === id} onClick={() => swapTo(id)}><span><img src={CHARACTERS[id].body} alt="" /></span>{CHARACTERS[id].name}</button>
           ))}
           {SHAPE_IDS.map((id) => (
-            <button key={id} type="button" aria-pressed={frame === id} onClick={() => setFrame(id)}><span><svg viewBox="0 0 100 100" aria-hidden="true"><path d={SHAPES[id].d} /></svg></span>{SHAPES[id].name}</button>
+            <button key={id} type="button" aria-pressed={frame === id} onClick={() => swapTo(id)}><span><svg viewBox="0 0 100 100" aria-hidden="true"><path d={SHAPES[id].d} /></svg></span>{SHAPES[id].name}</button>
           ))}
         </div>
         <p className="face-note">Chỉ dùng ảnh của bạn, hoặc của người đã đồng ý nhé</p>
-        <button type="button" className="btn btn-main" onClick={() => onDone(cutFace(photo, view), frame, view)}>{isShape(frame) ? 'Dán lên lì xì' : 'Gắn vào nhân vật'}</button>
+        <button type="button" className="btn btn-main" onClick={() => onDone(cutFace(photo, view, whole), frame, view)}>{isShape(frame) ? 'Dán lên lì xì' : 'Gắn vào nhân vật'}</button>
       </div>
     </div>
   )

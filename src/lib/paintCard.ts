@@ -1,5 +1,5 @@
 import {
-  CARD_H, CARD_W, FRAMES, QR_BOX, SHAPES, STICKERS, TEXT_COLORS, TEXT_FONTS, isFar, lipHidden, lookOf, stickerSrc, textSize,
+  CARD_H, CARD_W, FACE_MASK, FRAMES, QR_BOX, SHAPES, STICKERS, TEXT_COLORS, TEXT_FONTS, isFar, lipHidden, lookOf, stickerSrc, textSize,
   type Card, type Sticker,
 } from '../card/data'
 import { sprite } from '../card/EffectLayer'
@@ -47,7 +47,7 @@ export async function preparePainter(card: Card, link: string, density: number) 
     maybe(own && HAS_BACK.includes(id) && artOf('lop', `${id}-duoi`)),
     maybe(own && HAS_TOP.includes(id) && artOf('lop', `${id}-tren`)),
     maybe(face?.body ?? figure?.body),
-    maybe(face?.mask),
+    maybe(face && FACE_MASK),
     maybe(face?.shade),
     maybe(card.face?.src),
     maybe(front),

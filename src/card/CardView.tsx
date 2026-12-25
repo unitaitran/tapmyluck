@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react'
-import { CAPTION_MAX, CAPTION_ONLY, CAPTION_QR, CARD_H, CARD_W, FRAMES, QR_BOX, STICKERS, TEXT_COLORS, TEXT_FONTS, isFar, lipHidden, lookOf, stickerSrc, textSize, type Card, type Figure, type Sticker } from './data'
+import { CAPTION_MAX, CAPTION_ONLY, CAPTION_QR, CARD_H, CARD_W, FACE_MASK, FRAMES, QR_BOX, STICKERS, TEXT_COLORS, TEXT_FONTS, isFar, lipHidden, lookOf, stickerSrc, textSize, type Card, type Figure, type Sticker } from './data'
 import { EffectLayer } from './EffectLayer'
 import { PhotoCut, maskStyle } from './PhotoCut'
 import { QrCode } from './QrCode'
@@ -125,7 +125,7 @@ function Face({ figure: { box, face }, src }: { figure: Figure; src: string }) {
   const style = { left: box.left + x * box.width, top: box.top + y * box.height, width: w * box.width, height: w * box.width }
   return (
     <>
-      <div className="card-layer face-mask" style={{ ...style, ...maskStyle(`url(${face!.mask})`) }}><img src={src} alt="Mặt người gửi" draggable={false} /></div>
+      <div className="card-layer face-mask" style={{ ...style, ...maskStyle(`url(${FACE_MASK})`) }}><img src={src} alt="Mặt người gửi" draggable={false} /></div>
       <img className="card-layer" src={face!.shade} alt="" style={style} draggable={false} />
     </>
   )

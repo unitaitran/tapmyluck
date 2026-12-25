@@ -1,3 +1,6 @@
+import { FACE_HOLE } from '../card/data'
+import { findFace } from './findFace'
+
 /** Ảnh gốc khách chọn, chỉ nằm trong máy khách */
 export type Photo = { src: string; img: HTMLImageElement; w: number; h: number }
 /** Cách đặt ảnh trong khung vuông. x, y tính theo cạnh khung; zoom 1 là vừa phủ kín khung */
@@ -51,26 +54,50 @@ export function sizeIn(p: Photo, v: View) {
   return { w: p.w * k, h: p.h * k }
 }
 
-/** Giữ cho ảnh luôn phủ kín khung, không bao giờ hở góc */
-export function fit(p: Photo, v: View): View {
-  const next = { ...v, zoom: Math.max(1, Math.min(MAX_ZOOM, v.zoom)), tilt: Math.max(-MAX_TILT, Math.min(MAX_TILT, v.tilt)) }
+/** Nửa bề ngang, nửa bề dọc (theo chiều của ảnh) mà ảnh phải phủ kín: cả ô vuông, hoặc chỉ lỗ mặt */
+const reach = (v: View, whole: boolean) => {
+  const [cos, sin] = [Math.cos(rad(angleOf(v))), Math.sin(rad(angleOf(v)))]
+  const { rx, ry } = FACE_HOLE
+  return whole ? [spread(v) / 2, spread(v) / 2] : [Math.hypot(rx * cos, ry * sin) + 0.01, Math.hypot(rx * sin, ry * cos) + 0.01]
+}
+export function minZoom(p: Photo, v: View, whole: boolean) {
+  const { w, h } = sizeIn(p, { ...v, zoom: 1 })
+  const [x, y] = reach(v, whole)
+  return Math.max((2 * x) / w, (2 * y) / h)
+}
+
+/** Giữ cho ảnh luôn phủ kín khuôn, không bao giờ hở mép */
+export function fit(p: Photo, v: View, whole: boolean): View {
+  const level = { ...v, tilt: Math.max(-MAX_TILT, Math.min(MAX_TILT, v.tilt)) }
+  const next = { ...level, zoom: Math.max(minZoom(p, level, whole), Math.min(MAX_ZOOM, v.zoom)) }
   const { w, h } = sizeIn(p, next)
   const a = rad(angleOf(next))
   const [cos, sin] = [Math.cos(a), Math.sin(a)]
-  const half = spread(next) / 2
+  const [rx, ry] = reach(next, whole)
   const hold = (n: number, room: number) => Math.max(-room, Math.min(room, n))
-  const dx = hold(next.x * cos + next.y * sin, Math.max(0, w / 2 - half))
-  const dy = hold(next.y * cos - next.x * sin, Math.max(0, h / 2 - half))
+  const dx = hold(next.x * cos + next.y * sin, Math.max(0, w / 2 - rx))
+  const dy = hold(next.y * cos - next.x * sin, Math.max(0, h / 2 - ry))
   return { ...next, x: dx * cos - dy * sin, y: dx * sin + dy * cos }
 }
 
+/** Đặt sẵn mặt vừa khuôn. Không thấy mặt thì để ảnh ở giữa cho khách tự kéo */
+export function autoFit(p: Photo, whole: boolean): View {
+  const face = findFace(p)
+  if (!face) return fit(p, START, whole)
+  const k = (FACE_HOLE.rx * 1.04) / face.rx
+  return fit(p, { ...START, zoom: k * Math.min(p.w, p.h), x: (p.w / 2 - face.x) * k, y: (p.h / 2 - face.y) * k }, whole)
+}
+
 /** Cắt ra ảnh vuông nhỏ để cất vào thiệp */
-export function cutFace(p: Photo, view: View): string {
-  const v = fit(p, view)
+export function cutFace(p: Photo, view: View, whole: boolean): string {
+  const v = fit(p, view, whole)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = OUT
   const c = canvas.getContext('2d')!
   c.imageSmoothingQuality = 'high'
+  // Góc ô vuông có thể hở vì chỉ cần phủ kín lỗ mặt, lót chính ảnh đó phóng to cho khỏi trống
+  const k = Math.max(OUT / p.w, OUT / p.h)
+  c.drawImage(p.img, (OUT - p.w * k) / 2, (OUT - p.h * k) / 2, p.w * k, p.h * k)
   const { w, h } = sizeIn(p, v)
   c.translate((0.5 + v.x) * OUT, (0.5 + v.y) * OUT)
   c.rotate(rad(angleOf(v)))

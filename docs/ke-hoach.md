@@ -64,7 +64,8 @@ Theo đề xuất, Tài không phản đối:
 - Kéo thả sticker từ khay lên thiệp, viết chữ thẳng lên thiệp.
 - Chỉnh lớp trên dưới cho từng hình, đưa được ra sau lưng nhân vật. QR luôn nằm trên cùng.
 - 18 mẫu, 13 nền, 8 hiệu ứng động khách tự chọn.
-- Gắn mặt khách vào nhân vật (dê trắng, dê bông, bé trai, bé gái, lân) hoặc cắt thành sticker, căn chỉnh bằng tay, không dùng AI. Ảnh thu nhỏ trên máy khách, mã hoá cùng thiệp, không hiện trên ảnh story, ảnh xem trước. Thiệp có ảnh nặng tối đa khoảng 60KB, thiệp thường khoảng 2KB: xem lại dung lượng D1 trước khi ra mắt.
+- Gắn mặt khách vào nhân vật (dê trắng, dê bông, bé trai, bé gái, lân) hoặc cắt thành sticker, căn chỉnh bằng tay, không dùng AI. Ảnh thu nhỏ trên máy khách, mã hoá cùng thiệp, không hiện trên ảnh xem trước của link. Ảnh story và ảnh động thì có mặt, vì giống đúng tấm khách thiết kế. Thiệp có ảnh nặng tối đa khoảng 60KB, thiệp thường khoảng 2KB: xem lại dung lượng D1 trước khi ra mắt.
+- Khuôn gắn mặt vẽ bằng `scripts/khuon-mat.py`: `<tên>_open.webp` (nhân vật đã bỏ mặt), `rim_<tên>.webp` (tóc, lông đè lên mép ảnh), `face_hole.webp` (lỗ mặt bầu dục, năm nhân vật dùng chung nên căn một lần là vừa hết). Vừa chọn ảnh thì tự căn bằng cách dò màu da (`src/lib/findFace.ts`), không dùng AI.
 - Hiệu ứng: phong bao 3D, thiệp nghiêng có chiều sâu, cánh đào rơi, chuyển màn mượt. Máy bật giảm chuyển động thì tắt hết.
 
 ## Để dành, chưa làm
@@ -84,7 +85,6 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Link ngắn `/<8 ký tự>`, xem `shared/code.ts`: từ mã tính ra chỗ cất và chìa mở, kho không lưu mã. Link cũ `/t/<id>#<khoá>` vẫn mở được. Đừng bật nhật ký truy cập ở Caddy, vì mã nằm trong đường dẫn.
 - Trên màn hình gọi là "lì xì", không gọi là "thiệp".
 - Ảnh story và ảnh động là đúng tấm lì xì khách thiết kế, chỉ đổi QR ngân hàng thành mã mở web màu đỏ. Vẽ trên máy khách: `src/lib/paintCard.ts` (dùng chung), `src/lib/story.ts`, `src/lib/gif.ts`. Ảnh động thêm hoa rơi, lì xì rơi (`src/card/loop.ts`).
-- Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
 - Nhạc kiểu hộp nhạc, chậm và nhỏ (Tài chê bản gảy đàn cũ là gắt). Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
 - `public/lop`: các lớp khung, nền vẽ sẵn để ghép ảnh, vẽ bằng `npm run anh-link -- lop`. Đổi mẫu hay nền thì phải vẽ lại.
 - Mọi chữ trên mẫu đều bấm vào sửa được: viết bằng `Words` (`src/card/Words.tsx`), chữ đã sửa nằm ở `card.words`. Ảnh lưu đọc chữ qua `src/lib/paintWords.ts`. Thêm mẫu mới thì chữ cũng phải dùng `Words`.
