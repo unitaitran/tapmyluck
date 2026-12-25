@@ -132,3 +132,35 @@ function play(ripAfter: number | null, tuneAfter: number) {
 export function playOpening(calm: boolean) {
   if (soundOn()) play(calm ? 0 : 0.9, calm ? 0.4 : 1.75)
 }
+
+let tapCtx: AudioContext | null = null
+
+/** Tiếng gõ mõ: "cốc" cao, "lộc" trầm */
+export function knock(c: BaseAudioContext, to: AudioNode, at: number, up: boolean) {
+  const base = up ? 980 : 735
+  // Thân gỗ kêu nhiều tiếng một lúc, tiếng càng cao tắt càng nhanh
+  for (const [times, loud, len] of [[1, 0.5, 0.11], [2.42, 0.2, 0.05], [4.1, 0.1, 0.025]]) {
+    const o = c.createOscillator()
+    const g = c.createGain()
+    o.frequency.setValueAtTime(base * times * 1.12, at)
+    o.frequency.exponentialRampToValueAtTime(base * times, at + 0.02)
+    g.gain.setValueAtTime(0.0001, at)
+    g.gain.exponentialRampToValueAtTime(loud, at + 0.002)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len)
+    o.connect(g).connect(to)
+    o.start(at)
+    o.stop(at + len + 0.01)
+  }
+}
+
+/** Phải gọi ngay trong lúc khách bấm */
+export function playTap(up: boolean) {
+  if (!soundOn()) return
+  try {
+    const c = (tapCtx ??= new AudioContext())
+    if (c.state !== 'running') c.resume().catch(() => {})
+    knock(c, c.destination, c.currentTime + 0.005, up)
+  } catch {
+    // Không có tiếng thì nút vẫn chạy như thường
+  }
+}
