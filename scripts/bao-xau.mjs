@@ -17,7 +17,7 @@ const sql = (command) =>
 if (!action) {
   const rows = sql('SELECT r.card, r.key, r.reason, r.at, c.name FROM reports r JOIN cards c ON c.id = r.card ORDER BY r.at DESC LIMIT 100')
   const why = { anh: 'dùng ảnh người khác', lua: 'lừa đảo, giả mạo', xau: 'lời lẽ xấu' }
-  for (const r of rows) console.log(`${new Date(r.at).toLocaleString('vi-VN')} | ${why[r.reason]} | ${r.name || 'không tên'} | ${site}/t/${r.card}#${r.key}`)
+  for (const r of rows) console.log(`${new Date(r.at).toLocaleString('vi-VN')} | ${why[r.reason]} | ${r.name || 'không tên'} | ${site}/${r.key.length === 8 ? r.key : `t/${r.card}#${r.key}`} | mã ${r.card}`)
   if (!rows.length) console.log('Không có thiệp nào bị báo xấu.')
 } else if ((action === 'xoa' || action === 'bo') && /^[A-Za-z0-9]{10}$/.test(id ?? '')) {
   if (action === 'xoa') sql(`DELETE FROM cards WHERE id = '${id}'`)

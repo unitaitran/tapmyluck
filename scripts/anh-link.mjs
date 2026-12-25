@@ -11,7 +11,7 @@ const work = async () => {
   for (let job; (job = jobs.shift()); ) {
     const [kind, id] = job
     const og = kind === 'og'
-    const page = await browser.newPage({ viewport: og ? { width: 1200, height: 630 } : { width: 390, height: 446 }, deviceScaleFactor: og ? 1 : 1080 / 390 })
+    const page = await browser.newPage({ viewport: og ? { width: 1200, height: 630 } : { width: 390, height: 694 }, deviceScaleFactor: og ? 1 : 1080 / 390 })
     await page.goto(`http://127.0.0.1:5190/ve-anh/${kind}/${id}`)
     await page.waitForSelector('.bag-env')
     await page.waitForLoadState('networkidle')

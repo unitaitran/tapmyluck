@@ -4,6 +4,7 @@ import type { Card } from '../card/data'
 import { Screen } from '../components'
 import { Petals } from '../motion/Petals'
 import { useParallax } from '../motion/useParallax'
+import type { SentLink } from '../lib/cardLink'
 import { DeleteCard, Deleted } from './CardCare'
 import { drawStory } from '../lib/story'
 import { cleanName } from '../../shared/name'
@@ -30,7 +31,7 @@ async function copy(text: string) {
   }
 }
 
-export function Share({ card, link }: { card: Card; link: string }) {
+export function Share({ card, link: { url: link, id } }: { card: Card; link: SentLink }) {
   const [image, setImage] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
@@ -63,8 +64,9 @@ export function Share({ card, link }: { card: Card; link: string }) {
   const save = async () => {
     if (!image) return
     if (IN_APP.test(navigator.userAgent)) return setBig('hold')
-    const touch = matchMedia('(pointer: coarse)').matches
-    if (touch && file.current && navigator.canShare?.({ files: [file.current] })) {
+    // iPhone lưu ảnh qua bảng chia sẻ, máy khác thì tải thẳng về
+    const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    if (iphone && file.current && navigator.canShare?.({ files: [file.current] })) {
       try {
         await navigator.share({ files: [file.current] })
       } catch (e) {
@@ -72,8 +74,7 @@ export function Share({ card, link }: { card: Card; link: string }) {
       }
       return
     }
-    // iPhone không cho chia sẻ ảnh thì nhấn giữ là chắc nhất
-    if (/iPhone|iPad/.test(navigator.userAgent)) return setBig('hold')
+    if (iphone) return setBig('hold')
     const a = document.createElement('a')
     a.href = image
     a.download = 'tapmyluck-story.jpg'
@@ -91,7 +92,7 @@ export function Share({ card, link }: { card: Card; link: string }) {
         visual={
           <>
             <Petals count={8} burst />
-            <h1>Thiệp xong rồi!</h1>
+            <h1>Lì xì xong rồi!</h1>
             <div ref={room} className="share-card is-shared"><CardView card={card} live className="tilt" /></div>
           </>
         }
@@ -102,17 +103,17 @@ export function Share({ card, link }: { card: Card; link: string }) {
           <span role="status">{copied === 'yes' ? 'Đã sao chép' : copied === 'no' ? 'Nhấn giữ link để chép' : 'Sao chép link'}</span>
         </button>
         <div className="share-row">
-          <button type="button" className="share-story" aria-label="Xem ảnh story to hơn" onClick={() => setBig('view')} disabled={!image}>{image && <img src={image} alt="" />}</button>
+          <button type="button" className="share-story" aria-label="Xem ảnh to hơn" onClick={() => setBig('view')} disabled={!image}>{image && <img src={image} alt="" />}</button>
           <div>
-            <button type="button" className="btn btn-line" onClick={save} disabled={!image}>Tải ảnh đăng story</button>
-            {failed && <p className="share-note">Chưa tạo được ảnh story, bạn tải lại trang nhé. Link vẫn dùng được.</p>}
+            <button type="button" className="btn btn-line" onClick={save} disabled={!image}>Lưu ảnh</button>
+            {failed && <p className="share-note">Chưa tạo được ảnh, bạn tải lại trang nhé. Link vẫn dùng được.</p>}
           </div>
         </div>
-        <DeleteCard id={link.split('/t/')[1].split('#')[0]} onDeleted={() => setDeleted(true)} />
+        <DeleteCard id={id} onDeleted={() => setDeleted(true)} />
       </Screen>
       {big && image && (
-        <div className="share-hold" role="dialog" aria-label="Lưu ảnh story">
-          <p>{big === 'hold' ? 'Nhấn giữ vào ảnh rồi chọn Lưu ảnh' : 'Ảnh đăng story'}</p>
+        <div className="share-hold" role="dialog" aria-label="Lưu ảnh">
+          <p>{big === 'hold' ? 'Nhấn giữ vào ảnh rồi chọn Lưu ảnh' : 'Đăng story cho cả nhà xin lộc'}</p>
           <img src={image} alt="Ảnh story" />
           <button type="button" className="btn btn-main" onClick={() => setBig(null)}>Xong</button>
         </div>

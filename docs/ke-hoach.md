@@ -81,3 +81,6 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Người nhận có nút "Báo xấu", gửi kèm khoá để mở ra xem. Xem và xử lý: `npm run bao-xau` (cách dùng ghi ở đầu `scripts/bao-xau.mjs`).
 - Trang `/rieng-tu`. Đổi cách lưu dữ liệu thì phải sửa trang này theo.
 - Bóc xong giữ nguyên nền của mẫu. Tiếng xé bao và nhạc tự viết, tạo bằng code (`src/motion/sound.ts`), không dùng nhạc của ai.
+- Link ngắn `/<8 ký tự>`, xem `shared/code.ts`: từ mã tính ra chỗ cất và chìa mở, kho không lưu mã. Link cũ `/t/<id>#<khoá>` vẫn mở được. Đừng bật nhật ký truy cập ở Caddy, vì mã nằm trong đường dẫn.
+- Trên màn hình gọi là "lì xì", không gọi là "thiệp".
+- Ảnh story: mã in trên phong bao (`src/lib/story.ts`, vị trí ở `STORY` trong `src/card/scenes.ts`). Đổi cảnh thì chạy `npm run anh-link`.

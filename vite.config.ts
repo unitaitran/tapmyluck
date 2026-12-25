@@ -9,6 +9,6 @@ export default defineConfig({
   // Trình duyệt trong Mess, Zalo trên máy cũ thường chậm cập nhật
   server: { port: 5181, proxy: { '/api': SERVER } },
   // `npm run phone`: mở bản dựng cho điện thoại cùng Wi-Fi, vì tường lửa Windows chặn thẳng cổng của wrangler
-  preview: { port: 5181, strictPort: true, host: true, proxy: { '/api': SERVER, '/t/': SERVER } },
+  preview: { port: 5181, strictPort: true, host: true, proxy: { '/api': SERVER, '/t/': SERVER, '^/[A-Za-z0-9]{8}$': SERVER } },
   build: { target: ['es2020', 'safari14', 'chrome87'] },
 })

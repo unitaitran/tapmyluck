@@ -29,13 +29,13 @@ export function Home({ hasDraft, clearDraft }: { hasDraft: boolean; clearDraft: 
         <Link to="/mau?loai=qr" className="btn btn-main shine">Xin lộc</Link>
         <Link to="/mau?loai=chuc" className="btn btn-line">Chúc Tết</Link>
         <div className="home-more">
-          {hasDraft && <Link to="/trang-tri" className="text-link">Làm tiếp thiệp đang dở</Link>}
-          {hasDraft && <button type="button" className="text-link" aria-label="Xoá thiệp đang dở" onClick={() => setAsking(true)}>Xoá</button>}
+          {hasDraft && <Link to="/trang-tri" className="text-link">Làm tiếp lì xì đang dở</Link>}
+          {hasDraft && <button type="button" className="text-link" aria-label="Xoá lì xì đang dở" onClick={() => setAsking(true)}>Xoá</button>}
           <Link to="/rieng-tu" className="text-link">Riêng tư</Link>
         </div>
       </nav>
       {asking && (
-        <Sheet title="Xoá thiệp đang dở?" onClose={() => setAsking(false)}>
+        <Sheet title="Xoá lì xì đang dở?" onClose={() => setAsking(false)}>
           <p>Ảnh, mã QR và phần trang trí đang lưu trên máy này sẽ mất.</p>
           <button type="button" className="btn btn-main" onClick={() => { setAsking(false); clearDraft() }}>Xoá, làm lại</button>
           <button type="button" className="btn btn-line" onClick={() => setAsking(false)}>Giữ lại</button>

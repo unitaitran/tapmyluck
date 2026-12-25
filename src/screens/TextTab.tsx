@@ -9,7 +9,7 @@ export function TextTab({ current, full, onAdd, onEdit }: Props) {
   if (!current) {
     return (
       <div className="text-tab">
-        <button type="button" className="btn btn-line text-add" disabled={full} onClick={() => onAdd('')}>Viết chữ lên thiệp</button>
+        <button type="button" className="btn btn-line text-add" disabled={full} onClick={() => onAdd('')}>Viết chữ lên lì xì</button>
         <div className="text-ideas">
           {IDEAS.map((t) => <button key={t} type="button" disabled={full} onClick={() => onAdd(t)}>{t}</button>)}
         </div>
@@ -19,7 +19,7 @@ export function TextTab({ current, full, onAdd, onEdit }: Props) {
   return (
     <div className="text-tab">
       <textarea
-        aria-label="Chữ trên thiệp"
+        aria-label="Chữ trên lì xì"
         placeholder="Viết gì đó thật vui"
         rows={2}
         maxLength={TEXT_MAX}

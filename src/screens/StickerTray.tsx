@@ -70,7 +70,7 @@ export function StickerTray({ full, sizeOf, cardRect, onTap, onDrop, onHover, fa
 
   return (
     <>
-      {full && <p className="tray-hint">Thiệp đầy rồi, xoá bớt để dán thêm nhé</p>}
+      {full && <p className="tray-hint">Lì xì đầy rồi, xoá bớt để dán thêm nhé</p>}
       <div className="tray">
         <button type="button" className="tray-photo" disabled={full} onClick={onPhoto}>
           {face ? <img src={face} alt="" /> : <Camera />}

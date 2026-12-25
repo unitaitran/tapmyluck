@@ -4,7 +4,7 @@ import { SCENES } from '../card/scenes'
 import { CardView } from '../card/CardView'
 import { Scaled } from '../card/Scaled'
 import { Screen } from '../components'
-import { isMine, openLink } from '../lib/cardLink'
+import { isMine, openLink, type Address } from '../lib/cardLink'
 import { BagScene, SceneBack } from '../motion/BagScene'
 import { Petals } from '../motion/Petals'
 import { calmMotion, useParallax } from '../motion/useParallax'
@@ -14,7 +14,7 @@ import { DeleteCard, Deleted, ReportCard } from './CardCare'
 import './Receive.css'
 
 const ERRORS = {
-  gone: ['Thiệp này không còn nữa', 'Người gửi đã xoá, thiệp hết hạn sau Tết, hoặc link bị sai. Bạn hỏi lại người gửi nhé.'],
+  gone: ['Lì xì này không còn nữa', 'Người gửi đã xoá, lì xì hết hạn sau Tết, hoặc link bị sai. Bạn hỏi lại người gửi nhé.'],
   'bad-link': ['Link bị thiếu rồi', 'Có thể lúc sao chép bị sót phần cuối. Bạn nhờ người gửi chép lại cả link nhé.'],
   network: ['Mạng đang chập chờn', 'Bạn kiểm tra mạng rồi mở lại nhé.'],
 }
@@ -26,20 +26,21 @@ function preload(card: Card) {
   for (const src of [bg.src, figure?.body, figure?.front, ...(card.face?.on && figure?.face ? [figure.face.mask, figure.face.shade] : []), ...card.stickers.map((s) => s.kind !== 'text' && s.kind !== 'photo' && stickerSrc(s.kind))]) if (src) new Image().src = src
 }
 
-export function Receive({ id }: { id: string }) {
+export function Receive({ address }: { address: Address }) {
+  const { id } = address
   const [state, setState] = useState<State>({ step: 'loading' })
   const room = useParallax<HTMLDivElement>()
 
   useEffect(() => {
     let alive = true
-    openLink(id, location.hash.slice(1)).then((res) => {
+    openLink(address).then((res) => {
       if (!alive) return
       if (!res.ok) return setState({ step: 'error', reason: res.reason })
       preload(res.card)
       setState({ step: 'closed', card: res.card })
     })
     return () => { alive = false }
-  }, [id])
+  }, [address])
 
   // Rời thiệp hoặc chuyển app thì im
   useEffect(() => {
@@ -64,7 +65,7 @@ export function Receive({ id }: { id: string }) {
         <h1>{title}</h1>
         <p>{text}</p>
         {state.reason === 'network' && <button type="button" className="btn btn-main" onClick={() => location.reload()}>Mở lại</button>}
-        <Link to="/mau" className={state.reason === 'network' ? 'btn btn-line' : 'btn btn-main'}>Làm thiệp của tôi</Link>
+        <Link to="/mau" className={state.reason === 'network' ? 'btn btn-line' : 'btn btn-main'}>Làm lì xì của tôi</Link>
       </main>
     )
   }
@@ -92,8 +93,8 @@ export function Receive({ id }: { id: string }) {
           </p>}
         {card.wish && <p className="opened-wish">“{card.wish.split(/(\s+)/).map((w, i) => <span key={i} style={{ animationDelay: `${0.5 + i * 0.045}s` }}>{w}</span>)}”</p>}
         {card.sender && <p className="opened-from">{card.sender}</p>}
-        <Link to="/mau" className="btn btn-main shine">Làm thiệp của tôi</Link>
-        {isMine(id) ? <DeleteCard id={id} onDeleted={() => { stopSound(); setState({ step: 'deleted' }) }} /> : <ReportCard id={id} />}
+        <Link to="/mau" className="btn btn-main shine">Làm lì xì của tôi</Link>
+        {isMine(id) ? <DeleteCard id={id} onDeleted={() => { stopSound(); setState({ step: 'deleted' }) }} /> : <ReportCard address={address} />}
       </Screen>
     )
   }

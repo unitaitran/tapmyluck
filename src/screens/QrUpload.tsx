@@ -47,13 +47,13 @@ export function QrUpload({ card, setCard }: { card: Card; setCard: (update: (c: 
       back="/mau"
       step="Bước 1/3"
       visual={
-        <button type="button" className="upload-card" aria-label={done ? 'Xem thiệp to để quét thử' : 'Chọn ảnh QR'} onClick={done ? () => setBig(true) : choose} disabled={busy}>
+        <button type="button" className="upload-card" aria-label={done ? 'Xem lì xì to để quét thử' : 'Chọn ảnh QR'} onClick={done ? () => setBig(true) : choose} disabled={busy}>
           <span ref={room} className="is-shared"><span key={card.qr ?? 'none'} className={done ? 'is-done' : ''}><CardView card={preview} live askQr className="tilt" /></span></span>
         </button>
       }
     >
       <h1>{done ? 'Nhận được mã rồi!' : 'Tải QR của bạn lên'}</h1>
-      {done && <p>Chạm vào thiệp để quét thử</p>}
+      {done && <p>Chạm vào lì xì để quét thử</p>}
       <div role="status">{error && <p className="alert">{error}</p>}</div>
       <input ref={input} type="file" accept="image/*" hidden onChange={onFile} />
       {done ? (

@@ -18,7 +18,7 @@ const SAMPLES = Object.fromEntries(TEMPLATE_IDS.map((id) => [id, newCard(id)])) 
 SAMPLES.T0 = {
   ...newCard('T0', undefined, false),
   stickers: [
-    { id: 1, kind: 'text', text: 'Thiệp của\nriêng bạn', font: 'phudu', color: 'red', x: 195, y: 112, w: 270, r: -4 },
+    { id: 1, kind: 'text', text: 'Lì xì của\nriêng bạn', font: 'phudu', color: 'red', x: 195, y: 112, w: 270, r: -4 },
     { id: 2, kind: 'debong', x: 195, y: 318, w: 170, r: 0 },
     { id: 3, kind: 'dao', x: 70, y: 236, w: 130, r: -14 },
     { id: 4, kind: 'lantern', x: 330, y: 226, w: 84, r: 8 },
@@ -58,7 +58,7 @@ export function Templates({ card, setCard }: { card: Card; setCard: (c: Card) =>
     <main className="tpls">
       <BackLink to="/" />
       <div className="tpls-head">
-        <h1>Chọn mẫu thiệp</h1>
+        <h1>Chọn mẫu lì xì</h1>
         <div className="tpls-filters">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}>{f.name}</button>
@@ -71,7 +71,6 @@ export function Templates({ card, setCard }: { card: Card; setCard: (c: Card) =>
             <span className="tpl-lift">
               <CardView card={SAMPLES[id]} live lazy className={`tilt${picked === id ? ' is-shared' : ''}`} />
             </span>
-            {TEMPLATES[id].name}
           </button>
         ))}
       </div>

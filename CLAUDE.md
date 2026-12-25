@@ -6,7 +6,7 @@ Trả lời người dùng (Tài) bằng tiếng Việt, ngắn gọn, ít thu�
 
 Học sinh, sinh viên hay gửi QR cho nhau để xin lì xì và đăng story. Web này thay cái QR trần bằng một link có bất ngờ: bấm vào thấy nhân vật cầm bao lì xì, bóc ra có lời chúc và QR của người gửi.
 
-Mục tiêu là lan truyền: người nhận xem xong bấm "Làm thiệp của tôi".
+Mục tiêu là lan truyền: người nhận xem xong bấm "Làm lì xì của tôi".
 
 ## Flow đã chốt (không tự thêm bước)
 
@@ -16,13 +16,13 @@ Người gửi:
 3. Tải ảnh QR lên (mẫu chỉ có lời chúc thì bỏ qua bước này)
 4. Trang trí: chọn nhân vật cầm QR, dán sticker, đổi nền, chỉnh khung QR
 5. Viết lời chúc
-6. Sao chép link hoặc tải ảnh đăng story
+6. Sao chép link hoặc lưu ảnh (để đăng story)
 
 Người nhận:
 1. Thấy link trong Mess hoặc trên story
 2. Vào web, bấm "Bóc bao"
 3. Thấy lời chúc và QR ngân hàng
-4. Bấm "Làm thiệp của tôi" để về bước chọn mẫu
+4. Bấm "Làm lì xì của tôi" để về bước chọn mẫu
 
 ## Quy tắc bắt buộc
 

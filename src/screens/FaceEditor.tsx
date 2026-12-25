@@ -177,7 +177,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
           ))}
         </div>
         <p className="face-note">Chỉ dùng ảnh của bạn, hoặc của người đã đồng ý nhé</p>
-        <button type="button" className="btn btn-main" onClick={() => onDone(cutFace(photo, view), frame, view)}>{isShape(frame) ? 'Dán lên thiệp' : 'Gắn vào nhân vật'}</button>
+        <button type="button" className="btn btn-main" onClick={() => onDone(cutFace(photo, view), frame, view)}>{isShape(frame) ? 'Dán lên lì xì' : 'Gắn vào nhân vật'}</button>
       </div>
     </div>
   )

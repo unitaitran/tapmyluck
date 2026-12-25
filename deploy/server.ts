@@ -82,8 +82,10 @@ const ASSETS = {
     if (!found && /^\/(assets|img|og)\//.test(path)) return new Response('Not found', { status: 404 })
     if (!found) file = join(ROOT, 'index.html')
     const cache = path.startsWith('/assets/') && found ? 'public, max-age=31536000, immutable' : file.endsWith('.html') ? 'no-cache' : path.startsWith('/img/') ? 'public, max-age=86400' : 'public, max-age=3600'
-    return new Response(readFileSync(file), {
-      headers: { 'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' },
+    const body = readFileSync(file)
+    return new Response(body, {
+      // Có trang đọc link cần biết trước dung lượng mới chịu lấy ảnh
+      headers: { ...(!file.endsWith('.html') && { 'Content-Length': String(body.length) }), 'Content-Type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' },
     })
   },
 }
@@ -175,7 +177,7 @@ function reports([action, id]: string[]) {
   if (!action) {
     const why: Record<string, string> = { anh: 'dùng ảnh người khác', lua: 'lừa đảo, giả mạo', xau: 'lời lẽ xấu' }
     const rows = db.prepare('SELECT r.card, r.key, r.reason, r.at, c.name FROM reports r JOIN cards c ON c.id = r.card ORDER BY r.at DESC LIMIT 100').all() as Record<string, string>[]
-    for (const r of rows) console.log(`${new Date(Number(r.at)).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} | ${why[r.reason]} | ${r.name || 'không tên'} | ${site}/t/${r.card}#${r.key}`)
+    for (const r of rows) console.log(`${new Date(Number(r.at)).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} | ${why[r.reason]} | ${r.name || 'không tên'} | ${site}/${r.key.length === 8 ? r.key : `t/${r.card}#${r.key}`} | mã ${r.card}`)
     if (!rows.length) console.log('Không có thiệp nào bị báo xấu.')
   } else if ((action === 'xoa' || action === 'bo') && /^[A-Za-z0-9]{10}$/.test(id ?? '')) {
     if (action === 'xoa') db.prepare('DELETE FROM cards WHERE id = ?').run(id)

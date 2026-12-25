@@ -43,7 +43,7 @@ export function Wish({ card, setCard }: { card: Card; setCard: (update: (c: Card
         <textarea maxLength={WISH_MAX} value={card.wish} onChange={(e) => patch({ wish: e.target.value })} />
       </label>
       <div role="status">{error && <p className="alert">{error}</p>}</div>
-      <button type="button" className="btn btn-main" onClick={finish} disabled={busy}>{busy ? 'Đang gói thiệp' : 'Xong, lấy link'}</button>
+      <button type="button" className="btn btn-main" onClick={finish} disabled={busy}>{busy ? 'Đang gói lì xì' : 'Xong, lấy link'}</button>
       {card.withQr && <Link to="/qr" className="text-link">Chỉnh lại mã QR</Link>}
     </Screen>
   )

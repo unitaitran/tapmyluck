@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { lookOf } from './card/data'
 import { useCard } from './card/useCard'
-import { savedLink } from './lib/cardLink'
+import { readAddress, savedLink } from './lib/cardLink'
 import { usePath } from './router'
 import { Decorate } from './screens/Decorate'
 import { Home } from './screens/Home'
@@ -18,6 +18,7 @@ const Shot = import.meta.env.DEV ? lazy(() => import('./screens/Shot')) : null
 export function App() {
   const path = usePath()
   const { card, setCard, hasDraft, clearDraft } = useCard()
+  const address = useMemo(() => readAddress(path, location.hash), [path])
   const props = { card, setCard }
 
   // Tải sẵn hình của các màn sau để chuyển màn không bị giật
@@ -29,8 +30,7 @@ export function App() {
   }, [])
 
   if (Shot && path.startsWith('/ve-anh/')) return <Suspense><Shot path={path} /></Suspense>
-  const received = path.match(/^\/t\/([^/]+)\/?$/)
-  if (received) return <Receive id={received[1]} />
+  if (address) return <Receive address={address} />
   if (path === '/rieng-tu') return <Privacy />
   if (path === '/mau') return <Templates {...props} />
   if (!['/qr', '/trang-tri', '/loi-chuc', '/xong'].includes(path)) return <Home hasDraft={hasDraft} clearDraft={clearDraft} />
