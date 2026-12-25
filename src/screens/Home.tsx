@@ -22,7 +22,7 @@ export function Home({ hasDraft, clearDraft }: { hasDraft: boolean; clearDraft: 
         </h1>
       </header>
       <div className="home-art">
-        <img className="goat" src="/img/wgoat.webp" alt="Dê trắng đeo khăn đỏ ngậm bao lì xì" />
+        <img className="goat" src="/img/wgoat2.webp" alt="Dê trắng đeo khăn đỏ ngậm bao lì xì" />
         <img className="envelope" src="/img/envl.webp" alt="" />
         <img className="lip" src="/img/wlip.webp" alt="" />
       </div>

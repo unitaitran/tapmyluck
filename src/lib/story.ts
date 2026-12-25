@@ -1,5 +1,6 @@
 import { SCENES, STORY, type Who } from '../card/scenes'
 import type { TemplateId } from '../card/data'
+import { artOf } from './art'
 import { qrPath } from './qrPath'
 
 const W = 1080
@@ -24,7 +25,7 @@ export async function drawStory(link: string, sender: string, template: Template
   const line2 = 'một bao lộc'
   const call = 'Quét mã là bóc'
   const [art] = await Promise.all([
-    load(`/story/${template}.jpg`),
+    load(artOf('story', template)),
     document.fonts?.load("900 44px 'Phudu'", line1 + line2 + call),
     document.fonts?.load("600 17px 'Archivo'", 'tapmyluck'),
   ])

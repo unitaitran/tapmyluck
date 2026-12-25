@@ -7,6 +7,7 @@ import { useParallax } from '../motion/useParallax'
 import type { SentLink } from '../lib/cardLink'
 import { DeleteCard, Deleted } from './CardCare'
 import { IN_APP, copy, isIphone } from '../lib/phone'
+import { artOf } from '../lib/art'
 import { useBackClose } from '../lib/useBackClose'
 import { drawStory } from '../lib/story'
 import { cleanName } from '../../shared/name'
@@ -86,7 +87,7 @@ export function Share({ card, link: { url: link, id } }: { card: Card; link: Sen
         </button>
         <div className="share-row">
           <button type="button" className="share-tile" onClick={() => setSending(true)}>
-            <span><img src={`/og/${card.template}.jpg`} alt="" /><i>GIF</i></span>
+            <span><img src={artOf('og', card.template)} alt="" /><i>GIF</i></span>
             Gửi ảnh động
           </button>
           <button type="button" className="share-tile" onClick={() => setBig(IN_APP.test(navigator.userAgent) ? 'hold' : 'view')} disabled={!image}>

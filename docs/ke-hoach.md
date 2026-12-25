@@ -87,3 +87,6 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
 - Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
 - Ảnh động gửi bạn bè: `public/gif`, vẽ bằng `npm run anh-dong` từ `src/screens/ShotGif.tsx`. Đổi cảnh thì phải vẽ lại.
+- Dê trắng đã làm mập hơn bằng `scripts/de-map.py` (hình gốc ở `anh-goc/wgoat.webp`). Đổi hình trong `public/img` thì đặt tên mới, vì máy khách giữ hình cũ một ngày.
+- Ảnh story, ảnh động, ảnh xem trước gọi trong web đều qua `src/lib/art.ts` để có dấu phiên bản, tránh ghép nền cũ với bố cục mới.
+- Icon trên tab là bao lì xì, hình gốc `anh-goc/li-xi.svg`.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { artOf } from '../lib/art'
 import { IN_APP, copy, isIphone } from '../lib/phone'
 import { useBackClose } from '../lib/useBackClose'
 
@@ -12,7 +13,7 @@ export function SendGif({ template, link, onClose }: { template: string; link: s
   const [turn, setTurn] = useState(0)
   const [copied, setCopied] = useState<boolean | null>(null)
   const [hold, setHold] = useState(IN_APP.test(navigator.userAgent))
-  const url = `/gif/${template}.gif`
+  const url = artOf('gif', template)
   useBackClose(true, onClose)
 
   // Lớp này mở ra từ một lần bấm nên trình duyệt vẫn cho chép
@@ -61,7 +62,7 @@ export function SendGif({ template, link, onClose }: { template: string; link: s
       <p>{hold ? 'Nhấn giữ vào ảnh để lưu, rồi gửi cho bạn bè' : 'Gửi ảnh này cho bạn bè'}</p>
       <div className="share-gif">
         {/* Trong app thì nhấn giữ chỉ lưu được ảnh có địa chỉ thật */}
-        {src ? <img src={hold ? url : src} alt="Ảnh động bao lì xì" /> : <img src={`/og/${template}.jpg`} alt="" className="is-waiting" />}
+        {src ? <img src={hold ? url : src} alt="Ảnh động bao lì xì" /> : <img src={artOf('og', template)} alt="" className="is-waiting" />}
       </div>
       <button type="button" className="share-again" onClick={async () => setCopied(await copy(link))}>
         <span role="status">{copied === false ? 'Chưa chép được link, bấm để chép lại' : 'Link đã chép sẵn. Gửi ảnh xong thì dán link vào'}</span>

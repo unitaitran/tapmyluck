@@ -122,7 +122,7 @@ export const STORY = {
   stage: (who: Who | null, extra?: Scene['extra']) => {
     if (who === 'plush') return { zoom: 0.83, top: 98 }
     if (who === 'lion') return { zoom: 0.81, top: 94 }
-    if (who === 'wgoat') return { zoom: 0.89, top: 112 }
+    if (who === 'wgoat') return { zoom: 0.93, top: 108 }
     if (who) return { zoom: 0.89, top: 62 }
     return extra === 'chat' ? { zoom: 0.88, top: 96 } : { zoom: 1.06, top: -14 }
   },

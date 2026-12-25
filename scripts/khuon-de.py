@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 random.seed(27)
 DIR = 'public/img/'
-goat = Image.open(DIR + 'wgoat.webp').convert('RGBA')
+goat = Image.open(DIR + 'wgoat2.webp').convert('RGBA')
 CX, CY, RX, RY = 538, 322, 111, 141   # lỗ để mặt, theo pixel của wgoat
 OUT = 34                              # bề dày vành lông
 BOX = 300                             # ô vuông chứa mặt
