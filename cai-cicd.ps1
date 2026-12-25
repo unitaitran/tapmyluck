@@ -1,8 +1,7 @@
 ﻿# Chạy MỘT LẦN: nối GitHub với VPS rồi deploy lần đầu (Threadrop được sao lưu và dừng).
-# Đổi tên miền thì chạy lại:  .\cai-cicd.ps1 -Domain tenmien.com
+# Đổi tên miền: sửa deploy\ten-mien.txt rồi push, không cần chạy lại file này.
 [CmdletBinding()]
 param(
-    [string]$Domain = 'tapmyluck.103-74-103-134.sslip.io',
     [string]$VpsHost = '103.74.103.134',
     [string]$Repo = 'unitaitran/tapmyluck'
 )
@@ -40,9 +39,8 @@ if (-not $known) { throw "Không thấy $VpsHost trong known_hosts." }
 $key | & $gh secret set VPS_SSH_KEY --repo $Repo; Check 'Lưu khoá'
 $known | & $gh secret set VPS_KNOWN_HOSTS --repo $Repo; Check 'Lưu known_hosts'
 $key = $null
-& $gh variable set SITE_DOMAIN --repo $Repo --body $Domain; Check 'Lưu tên miền'
 & $gh variable set VPS_HOST --repo $Repo --body $VpsHost; Check 'Lưu địa chỉ VPS'
 
 & $gh workflow run deploy.yml --repo $Repo --ref main; Check 'Chạy deploy'
 Write-Host "Đang deploy. Theo dõi: https://github.com/$Repo/actions"
-Write-Host "Xong thì mở: https://$Domain"
+Write-Host "Xong thì mở: https://$((Get-Content -LiteralPath (Join-Path $PSScriptRoot 'deploy\ten-mien.txt') -Raw).Trim())"
