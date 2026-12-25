@@ -18,7 +18,10 @@
 .home-photo { background: url(/img/day1.webp) center top / cover; scale: 1.06; translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -6px); }
 .home-petals { z-index: 4; }
 /* Ba chữ nhún lần lượt như tiếng móng dê gõ */
-.home-title h1 span { display: inline-block; margin-right: 0.24em; animation: hop 3.6s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
+/* Cốc Cốc bên trái, Lộc Lộc xuống dòng sang bên phải */
+.home-line { display: flex; gap: 0.24em; }
+.home-line + .home-line { justify-content: flex-end; }
+.home-line span { display: inline-block; animation: hop 3.6s cubic-bezier(0.3, 0, 0.3, 1) infinite; }
 @keyframes hop { 0%, 16%, 100% { transform: none; } 6% { transform: translateY(-0.2em) rotate(-3deg); } 11% { transform: translateY(0) scale(1.05, 0.92); } }
 
 .home-title {

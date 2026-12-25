@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { Petals } from '../motion/Petals'
 import { useParallax } from '../motion/useParallax'
 import { Link } from '../router'
@@ -14,8 +14,10 @@ export function Home({ hasDraft, clearDraft }: { hasDraft: boolean; clearDraft: 
       <Petals className="home-petals" count={18} />
       <header className="home-title">
         <h1 aria-label="Cốc Cốc, Lộc Lộc">
-          {['Cốc', 'Cốc,', 'Lộc', 'Lộc'].map((w, i) => (
-            <Fragment key={i}>{i === 2 && <br />}<span aria-hidden="true" style={{ animationDelay: `${0.35 + i * 0.16}s` }}>{w}</span></Fragment>
+          {[['Cốc', 'Cốc,'], ['Lộc', 'Lộc']].map((line, i) => (
+            <span key={i} className="home-line" aria-hidden="true">
+              {line.map((w, j) => <span key={j} style={{ animationDelay: `${0.35 + (i * 2 + j) * 0.16}s` }}>{w}</span>)}
+            </span>
           ))}
         </h1>
       </header>
