@@ -4,7 +4,7 @@
 
 VPS này trước chạy Threadrop. `worker/index.ts` giữ nguyên, `deploy/server.ts` cho nó chạy bằng Node và SQLite.
 
-- `.\cai-cicd.ps1`: chạy một lần, sau đó cứ push lên `main` là tự deploy (`.github/workflows/deploy.yml`). Đổi tên miền: thêm `-Domain tenmien.com`.
+- `.\cai-cicd.ps1`: chạy một lần, sau đó cứ push lên `main` là tự deploy (`.github/workflows/deploy.yml`). Tên miền nằm ở `deploy/ten-mien.txt`, sửa rồi push là đổi.
 - `.\len-vps.ps1`: đường dự phòng, deploy thẳng từ máy: dựng, sao lưu rồi dừng Threadrop, bật TapMyLuck. Lỗi thì tự bật lại Threadrop. Lần sau sửa web cũng chạy lệnh này.
 - Có tên miền thì trỏ bản ghi A về VPS trước, rồi mới đổi.
 - `.\don-threadrop.ps1`: tải bản sao lưu về `D:\threadrop-backup` rồi xoá hẳn dữ liệu Threadrop trên VPS.

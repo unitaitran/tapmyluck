@@ -1,12 +1,13 @@
 ﻿# Đưa TapMyLuck lên VPS, thay chỗ Threadrop.
-#   .\len-vps.ps1                        dùng địa chỉ tạm
+#   .\len-vps.ps1                        dùng tên miền trong deploy\ten-mien.txt
 #   .\len-vps.ps1 -Domain tenmien.com    dùng tên miền đã trỏ về VPS
 [CmdletBinding()]
 param(
-    [string]$Domain = 'tapmyluck.103-74-103-134.sslip.io',
+    [string]$Domain = '',
     [string]$Target = 'root@103.74.103.134'
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Domain) { $Domain = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'deploy\ten-mien.txt') -Raw).Trim() }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 function Run([string]$Cmd, [string[]]$Params) {
     & $Cmd @Params
