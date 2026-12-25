@@ -82,5 +82,58 @@ export function findFace(p: Photo): Oval | null {
   // Dò lại thật kỹ quanh chỗ vừa tìm
   const { x, y, rx } = best
   for (let s = 0.88; s <= 1.13; s += 0.04) for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) look(x + dx * rx * 0.05, y + dy * rx * 0.05, rx * s)
-  return { x: best.x / k, y: best.y / k, rx: best.rx / k, ry: (best.rx * TALL) / k }
+  const f = tighten(best)
+  return { x: f.x / k, y: f.y / k, rx: f.rx / k, ry: (f.rx * TALL) / k }
+
+  /** Tóc nâu, cổ hở dễ làm hình bầu dục trùm cả đầu. Khi đó đo lại hai má, rồi từ hàng lông mày và mắt tính ra cằm */
+  function tighten(loose: { x: number; y: number; rx: number }) {
+    const { x, y, rx } = loose
+    const ry = rx * TALL
+    const at = (map: Float32Array, px: number, py: number) => map[Math.max(0, Math.min(h - 1, Math.round(py))) * w + Math.max(0, Math.min(w - 1, Math.round(px)))]
+    const brow = inside.filter(([, dy]) => dy < -0.4)
+    if (brow.filter(([dx, dy]) => at(skin, x + dx * rx, y + dy * ry) > 0.7).length > brow.length * 0.72) return loose
+    /** Từ giữa mặt đi sang một bên tới khi hết da, bỏ qua chỗ đứt ngắn như mắt, gọng kính */
+    const cheek = (py: number, dir: number) => {
+      let last = 0
+      for (let n = 0, gap = 0; n <= rx * 1.1 && gap <= rx * 0.2 + 1; n++) {
+        if (at(skin, x + dir * n, py) > 0.7) [last, gap] = [n, 0]
+        else gap++
+      }
+      return x + dir * last
+    }
+    const middle = (list: number[]) => list.sort((a, b) => a - b)[list.length >> 1]
+    const [lefts, rights]: number[][] = [[], []]
+    for (let py = y - ry * 0.35; py <= y + ry * 0.4; py++) {
+      lefts.push(cheek(py, -1))
+      rights.push(cheek(py, 1))
+    }
+    const [left, right] = [middle(lefts), middle(rights)]
+    const [mid, half] = [(left + right) / 2, (right - left) / 2]
+    if (half < rx * 0.78 || half > rx * 1.05) return loose
+
+    // Mỗi hàng: bao nhiêu phần là da, và tối hơn da xung quanh bao nhiêu
+    const across = Array.from({ length: 21 }, (_, i) => mid + (i / 10 - 1) * half * 0.72)
+    const rows = Array.from({ length: Math.ceil(ry * 2) }, (_, i) => {
+      const py = y - ry + i
+      const tones = across.map((px) => at(bright, px, py))
+      return { py, own: across.filter((px) => at(skin, px, py) > 0.6).length / across.length, tones }
+    })
+    const first = rows.findIndex((r) => r.own > 0.7)
+    if (first < 0) return loose
+    const tone = middle(rows.slice(first).flatMap((r) => r.tones))
+    let [sum, weight] = [0, 0]
+    for (const r of rows.slice(first + 1)) {
+      if (r.py > y + ry * 0.12) break
+      const dark = r.tones.filter((t) => t < tone * 0.72).length / r.tones.length
+      sum += r.py * dark * dark
+      weight += dark * dark
+    }
+    if (weight < 0.02) return loose
+    let chin = sum / weight + half * 1.6
+    // Da hết sớm hơn thì cằm ở ngay đó
+    const end = rows.find((r) => r.py > sum / weight + half * 0.9 && r.own < 0.35)
+    if (end) chin = Math.min(chin, end.py)
+    const wide = half * 1.04
+    return { x: mid, y: chin - wide * TALL, rx: wide }
+  }
 }

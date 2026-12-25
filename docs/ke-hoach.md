@@ -65,7 +65,7 @@ Theo đề xuất, Tài không phản đối:
 - Chỉnh lớp trên dưới cho từng hình, đưa được ra sau lưng nhân vật. QR luôn nằm trên cùng.
 - 18 mẫu, 13 nền, 8 hiệu ứng động khách tự chọn.
 - Gắn mặt khách vào nhân vật (dê trắng, dê bông, bé trai, bé gái, lân) hoặc cắt thành sticker, căn chỉnh bằng tay, không dùng AI. Ảnh thu nhỏ trên máy khách, mã hoá cùng thiệp, không hiện trên ảnh xem trước của link. Ảnh story và ảnh động thì có mặt, vì giống đúng tấm khách thiết kế. Thiệp có ảnh nặng tối đa khoảng 60KB, thiệp thường khoảng 2KB: xem lại dung lượng D1 trước khi ra mắt.
-- Khuôn gắn mặt vẽ bằng `scripts/khuon-mat.py`: `<tên>_open.webp` (nhân vật đã bỏ mặt), `rim_<tên>.webp` (tóc, lông đè lên mép ảnh), `face_hole.webp` (lỗ mặt bầu dục, năm nhân vật dùng chung nên căn một lần là vừa hết). Vừa chọn ảnh thì tự căn bằng cách dò màu da (`src/lib/findFace.ts`), không dùng AI.
+- Khuôn gắn mặt vẽ bằng `scripts/khuon-mat.py`: `big_<tên>.webp` (nhân vật đã bỏ mặt), `edge_<tên>.webp` (mũ, tóc, lông đè lên mép ảnh), `big_hole.webp` (lỗ mặt bầu dục to bằng cả cái đầu, năm nhân vật dùng chung nên căn một lần là vừa hết). Vừa chọn ảnh thì tự căn bằng cách dò màu da (`src/lib/findFace.ts`), không dùng AI.
 - Hiệu ứng: phong bao 3D, thiệp nghiêng có chiều sâu, cánh đào rơi, chuyển màn mượt. Máy bật giảm chuyển động thì tắt hết.
 
 ## Để dành, chưa làm

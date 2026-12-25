@@ -62,9 +62,9 @@ export type Figure = {
   }
 }
 /** Lỗ mặt hình bầu dục, mọi nhân vật dùng chung nên căn một lần là vừa tất cả */
-export const FACE_MASK = '/img/face_hole.webp'
+export const FACE_MASK = '/img/big_hole.webp'
 /** Nửa bề rộng, nửa bề cao của lỗ mặt, tính theo cạnh ô vuông */
-export const FACE_HOLE = { rx: 0.36, ry: 0.46 }
+export const FACE_HOLE = { rx: 0.4, ry: 0.474 }
 /** Chỗ đặt thẻ QR, thẻ luôn nằm giữa thiệp */
 export type Slot = { top: number; angle: number; left?: number; scale?: number; noCaption?: boolean }
 type Character = Figure & { name: string; slot: Slot }
@@ -84,11 +84,11 @@ export const EFFECT_IDS = Object.keys(EFFECTS) as EffectId[]
 
 const KID: Box = { left: 10, top: 104, width: 370, height: 404 }
 export const CHARACTERS = {
-  boy: { name: 'Bé trai', alt: 'Bé trai mặc áo dài đỏ cầm mã QR', body: '/img/boy.webp', front: '/img/hands.webp', split: true, box: KID, face: { shade: '/img/rim_boy.webp', at: [0.3298, 0.2585, 0.3382], body: '/img/boy_open.webp' }, slot: { top: 326, angle: -2 } },
-  girl: { name: 'Bé gái', alt: 'Bé gái mặc áo dài vàng cầm mã QR', body: '/img/girl.webp', front: '/img/hands.webp', split: true, box: KID, face: { shade: '/img/rim_girl.webp', at: [0.3298, 0.2646, 0.3382], body: '/img/girl_open.webp' }, slot: { top: 326, angle: 2 } },
-  wgoat: { name: 'Dê trắng', alt: 'Dê trắng ngậm mã QR', body: '/img/wgoat2.webp', front: '/img/wlip.webp', split: false, box: { left: -26, top: 26, width: 410, height: 709 }, face: { shade: '/img/rim_wgoat.webp', at: [0.4453, 0.1129, 0.3548], body: '/img/wgoat_open.webp', noFront: true }, slot: { top: 256, angle: -4 } },
-  plush: { name: 'Dê bông', alt: 'Dê bông cầm mã QR', body: '/img/plush.webp', front: '/img/plushpaws.webp', split: true, box: KID, face: { shade: '/img/rim_plush.webp', at: [0.3371, 0.2590, 0.3237], body: '/img/plush_open.webp' }, slot: { top: 322, angle: 0 } },
-  lion: { name: 'Lân', alt: 'Đầu lân ngậm mã QR', body: '/img/lion.webp', front: '/img/lionlip.webp', split: false, box: { left: 0, top: 60, width: 390, height: 426 }, face: { shade: '/img/rim_lion.webp', at: [0.3506, 0.3132, 0.2899], body: '/img/lion_open.webp' }, slot: { top: 332, angle: -2 } },
+  boy: { name: 'Bé trai', alt: 'Bé trai mặc áo dài đỏ cầm mã QR', body: '/img/boy.webp', front: '/img/hands.webp', split: true, box: KID, face: { shade: '/img/edge_boy.webp', at: [0.2879, 0.1814, 0.4219], body: '/img/big_boy.webp' }, slot: { top: 326, angle: -2 } },
+  girl: { name: 'Bé gái', alt: 'Bé gái mặc áo dài vàng cầm mã QR', body: '/img/girl.webp', front: '/img/hands.webp', split: true, box: KID, face: { shade: '/img/edge_girl.webp', at: [0.2879, 0.1814, 0.4219], body: '/img/big_girl.webp' }, slot: { top: 326, angle: 2 } },
+  wgoat: { name: 'Dê trắng', alt: 'Dê trắng ngậm mã QR', body: '/img/wgoat2.webp', front: '/img/wlip.webp', split: false, box: { left: -26, top: 26, width: 410, height: 709 }, face: { shade: '/img/edge_wgoat.webp', at: [0.4176, 0.0956, 0.4102], body: '/img/big_wgoat.webp', noFront: true }, slot: { top: 256, angle: -4 } },
+  plush: { name: 'Dê bông', alt: 'Dê bông cầm mã QR', body: '/img/plush.webp', front: '/img/plushpaws.webp', split: true, box: KID, face: { shade: '/img/edge_plush.webp', at: [0.2879, 0.1814, 0.4219], body: '/img/big_plush.webp' }, slot: { top: 322, angle: 0 } },
+  lion: { name: 'Lân', alt: 'Đầu lân ngậm mã QR', body: '/img/lion.webp', front: '/img/lionlip.webp', split: false, box: { left: 0, top: 60, width: 390, height: 426 }, face: { shade: '/img/edge_lion.webp', at: [0.2940, 0.2429, 0.4032], body: '/img/big_lion.webp' }, slot: { top: 332, angle: -2 } },
 } satisfies Record<string, Character>
 export type CharacterId = keyof typeof CHARACTERS
 /** Thứ tự nhân vật trong màn gắn mặt */

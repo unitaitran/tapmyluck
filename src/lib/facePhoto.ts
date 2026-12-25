@@ -84,8 +84,10 @@ export function fit(p: Photo, v: View, whole: boolean): View {
 export function autoFit(p: Photo, whole: boolean): View {
   const face = findFace(p)
   if (!face) return fit(p, START, whole)
-  const k = (FACE_HOLE.rx * 1.04) / face.rx
-  return fit(p, { ...START, zoom: k * Math.min(p.w, p.h), x: (p.w / 2 - face.x) * k, y: (p.h / 2 - face.y) * k }, whole)
+  // Hai má chạm mép khuôn, cằm sát đáy, phần trán dư thì chui vào dưới mũ
+  const k = (FACE_HOLE.rx * 1.05) / face.rx
+  const chin = FACE_HOLE.ry * 0.98 - face.ry * k
+  return fit(p, { ...START, zoom: k * Math.min(p.w, p.h), x: (p.w / 2 - face.x) * k, y: (p.h / 2 - face.y) * k + chin }, whole)
 }
 
 /** Cắt ra ảnh vuông nhỏ để cất vào thiệp */

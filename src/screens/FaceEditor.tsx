@@ -122,7 +122,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
   )
   const inner = <>{pic}{view.light !== 0 && <i className="face-light" style={{ background: view.light > 0 ? '#fff' : '#000', opacity: Math.abs(view.light) }} />}</>
   // Khung nhìn rộng hơn khuôn mặt một chút để thấy cả mũ, tai, sừng
-  const side = room * (isShape(frame) ? 0.76 : 0.6)
+  const side = room * (isShape(frame) ? 0.76 : 0.56)
   const who = isShape(frame) ? null : CHARACTERS[frame]
   const [fx, fy, fw] = who ? who.face.at : [0, 0, 1]
   const bodyH = who ? (who.box.height / who.box.width) * 100 : 0

@@ -1,12 +1,12 @@
-"""Làm khuôn gắn mặt khách cho 5 nhân vật: <tên>_open (hình đã bỏ mặt), rim_<tên> (tóc, lông, bóng đè lên mép ảnh)
-và face_hole dùng chung. Lỗ mặt của mọi nhân vật cùng một dáng nên khách căn một lần là vừa tất cả.
+"""Làm khuôn gắn mặt khách cho 5 nhân vật: big_<tên> (hình đã bỏ mặt), edge_<tên> (tóc, lông, mũ, bóng đè lên mép ảnh)
+và big_hole dùng chung. Mặt to bằng cả cái đầu, mũ đội lên trán. Lỗ mặt của mọi nhân vật cùng một dáng nên khách căn một lần là vừa tất cả.
 Chạy: python scripts/khuon-mat.py (cần Pillow, numpy)"""
 import math, random, sys
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 DIR = 'public/img/'
-RX, RY = 0.36, 0.46   # lỗ mặt, tính theo cạnh ô vuông chứa ảnh
+RX, RY = 0.40, 0.474   # lỗ mặt, tính theo cạnh ô vuông chứa ảnh
 S = 480               # cỡ hình khuôn
 K = 3                 # vẽ to gấp ba rồi thu lại cho mịn
 rnd = random.Random(27)
@@ -50,7 +50,7 @@ class Head:
             self.base.alpha_composite(b)
         body = self.base.copy(); body.alpha_composite(ring)
         if front: body.alpha_composite(front)
-        body.save(DIR + self.name + '_open.webp', quality=88, method=6)
+        body.save(DIR + 'big_' + self.name + '.webp', quality=88, method=6)
         # Bóng của tóc, lông đổ lên mặt: đậm ở trên, chỉ nằm trong lỗ
         hole = ellipse(self.size, self.cx, self.cy, self.rx + 1, self.ry + 1, 1)
         out = ImageChops.invert(ellipse(self.size, self.cx, self.cy + 5, self.rx, self.ry, 9))
@@ -63,7 +63,7 @@ class Head:
         # Ngoài mép lỗ thì thân đã có sẵn lông, tóc rồi
         near = ellipse((S, S), S / 2, S / 2, (RX + 0.035) * S, (RY + 0.035) * S, 4)
         over.putalpha(ImageChops.multiply(over.getchannel('A'), near))
-        over.save(DIR + 'rim_' + self.name + '.webp', quality=86, method=6)
+        over.save(DIR + 'edge_' + self.name + '.webp', quality=86, method=6)
         print(self.name, 'at: [%.4f, %.4f, %.4f]' % (self.L / self.size[0], self.T / self.size[1], self.box / self.size[0]))
 
     def fur(self, out, tone, inner=(9, 20), n=900, layers=10, size=(15, 27)):
@@ -83,11 +83,11 @@ class Head:
             strand(self.d, x, y, o + math.pi + side, rnd.uniform(*inner), rnd.uniform(0.8, 1.7), c, -side * rnd.uniform(0.2, 0.7))
 
 HAIR = [(38, 27, 33), (46, 34, 41), (58, 44, 52), (72, 56, 66)]
-def hair(h, edge, roots, fringe, tips, n=2600):
+def hair(h, edge, roots, fringe, tips, top, n=2600):
     """Tóc hai bên ôm mặt và mái. edge(y): mép ngoài của tóc, roots(dx): chân mái, tips: cuối tóc"""
     # Lót nền tóc trước cho kín
     pts = []
-    ys = list(range(256, tips + 1, 2))
+    ys = list(range(top, tips - 9, 2))
     for y in ys: pts.append((h.cx - edge(y), y))
     for y in ys[::-1]: pts.append((h.cx + edge(y), y))
     base = Image.new('L', h.big.size, 0); bd = ImageDraw.Draw(base)
@@ -96,7 +96,7 @@ def hair(h, edge, roots, fringe, tips, n=2600):
     h.big.paste(HAIR[1] + (255,), (0, 0), base)
     for i in range(n):
         side = 1 if i % 2 else -1
-        y = rnd.uniform(245, tips - 26)
+        y = rnd.uniform(top - 10, tips - 26)
         t = max(-1, min(1, (y - h.cy) / h.ry))
         near = h.rx * math.sqrt(1 - t * t) + 2
         far = edge(y) - 2
@@ -104,10 +104,11 @@ def hair(h, edge, roots, fringe, tips, n=2600):
         q = rnd.random() ** 0.9
         x = near + (far - near) * q
         ahead = min(tips, y + 34)
+        if y > tips - 44 and rnd.random() < 0.3: y -= rnd.uniform(4, 16)
         t2 = max(-1, min(1, (ahead - h.cy) / h.ry))
         goal = (h.rx * math.sqrt(1 - t2 * t2)) * (1 - q) + edge(ahead) * q
         a = math.atan2(34, goal - x)
-        glow = math.exp(-((y - 330) / 42) ** 2) * 0.5 + (1 - q) * 0.1
+        glow = math.exp(-((y - h.cy + 70) / 42) ** 2) * 0.5 + (1 - q) * 0.1
         c = HAIR[min(3, int(rnd.random() * 2.2 + glow * 2.4))]
         if side < 0: a = math.pi - a
         strand(h.d, h.cx + side * x, y, a, rnd.uniform(26, 46), rnd.uniform(1.0, 2.3), c, rnd.uniform(-0.12, 0.12))
@@ -128,12 +129,10 @@ def hair(h, edge, roots, fringe, tips, n=2600):
             long = fringe[1] + (fringe[2] - fringe[1]) * abs(u) ** 1.6
             strand(h.d, x, y, math.pi / 2 - u * 0.28 + rnd.uniform(-0.1, 0.1), long * rnd.uniform(0.72, 1.12), rnd.uniform(1.3, 2.8), HAIR[min(3, int(rnd.random() * 2.6 + (layer == 2)))], u * 0.12 + rnd.uniform(-0.12, 0.12))
 
-def outline(px, last, rest):
-    """Mép tóc: theo đúng hình cũ tới hàng last rồi lượn tiếp qua các điểm rest"""
-    old = [(y, 449 - np.where(px[y, :, 3] > 128)[0].min() - 1) for y in range(244, last + 1, 4)]
-    pts = old + rest; ys = np.arange(244, rest[-1][0] + 1)
-    w = np.interp(ys, *zip(*pts)); pad = np.pad(w, 14, mode='edge')
-    w = np.convolve(pad, np.ones(29) / 29, 'valid')
+def outline(pts):
+    """Mép ngoài của tóc, lượn mềm qua các điểm (hàng, nửa bề rộng)"""
+    ys = np.arange(pts[0][0], pts[-1][0] + 1)
+    w = np.convolve(np.pad(np.interp(ys, *zip(*pts)), 14, mode='edge'), np.ones(29) / 29, 'valid')
     return lambda y: float(np.interp(y, ys, w))
 
 def rub_out(im, shape):
@@ -149,50 +148,65 @@ def light(x, y, h, wide=190):
     return max(0.0, min(1.0, 0.42 + 0.34 * (x - h.cx) / wide + 0.5 * (y - h.cy) / wide))
 mix = lambda a, b, t: [p + (q - p) * t for p, q in zip(a, b)]
 
-def boy():
-    h = Head('boy', 'boy.webp', 449, 406, 140); im = h.base; px = np.asarray(im).astype(int)
+def part(im, mask, dx=0, dy=0):
+    """Lấy riêng một phần hình rồi dời chỗ"""
+    c = im.copy(); c.putalpha(ImageChops.multiply(mask, im.getchannel('A')))
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0)); out.paste(c, (dx, dy)); return out
+
+def gray(b, soft=0.7):
+    return Image.fromarray((b * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(soft))
+
+def grid(im):
     yy, xx = np.mgrid[0:im.height, 0:im.width]
-    band = 236 + 50 * ((xx - 449) / 145) ** 2
+    return np.asarray(im).astype(int), yy, xx
+
+def behead(im):
+    """Bỏ cả cái đầu cũ, chỉ giữ từ cổ áo xuống"""
+    b = im.copy(); _, yy, xx = grid(im)
+    rub_out(b, gray((yy < 522) | (((xx - 449) / 196) ** 2 + ((yy - 392) / 163) ** 2 < 1))); return b
+
+UP = 34   # mũ, sừng nhấc lên để hở nhiều mặt hơn
+def kid(name): return Head(name, name + '.webp', 449, 368, 180)
+
+def boy():
+    h = kid('boy'); im = h.base; px, yy, xx = grid(im)
     cloth = (yy < 312) & (((px[..., 0] - px[..., 1] > 62) & (px[..., 0] > 95)) | ((px[..., 2] < 125) & (px[..., 0] > 170)))
-    hat = Image.fromarray((cloth * 255).astype('uint8')).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(0.7))
-    head = ImageChops.lighter(ellipse(im.size, 449, 400, 188, 163), ImageChops.lighter(ellipse(im.size, 268, 392, 42, 48), ellipse(im.size, 630, 392, 42, 48)))
-    skin = (yy > 245) & ~cloth & (px[..., 0] > 150) & (px[..., 1] > 110)
-    low = ImageChops.lighter(Image.fromarray(((yy > 318) * 255).astype('uint8')), Image.fromarray((skin * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)))
-    cap = Image.new('RGBA', im.size); cap.paste(im, (0, 0), hat)
-    rub_out(im, ImageChops.multiply(head, low)); h.base = collar(im, (214, 68, 66))
+    hat = part(im, Image.fromarray((cloth * 255).astype('uint8')).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(0.7)), dy=-UP)
+    h.base = collar(behead(im), (214, 68, 66))
     # Tóc ngắn: phồng ở thái dương rồi ôm dần vào quai hàm
-    im = h.base; rub_out(im, Image.fromarray(((yy > 312) & (yy < 500) & (abs(xx - 449) > 90) & (px[..., 0] < 150)).astype('uint8') * 255))
-    edge = outline(px, 312, [(345, 194), (385, 187), (420, 173), (455, 148), (480, 121), (490, 108)])
-    hair(h, edge, lambda dx: 232 + 50 * (dx / 145) ** 2, (150, 70, 62), 490)
-    ring = h.layer()
-    h.save(ring, keep=ImageChops.invert(hat))
+    edge = outline([(206, 150), (240, 176), (300, 184), (360, 180), (410, 170), (450, 154), (482, 128)])
+    hair(h, edge, lambda dx: 232 - UP + 50 * (dx / 145) ** 2, (140, 30, 40), 482, 206)
+    h.save(h.layer(), front=hat)
 
 def girl():
-    h = Head('girl', 'girl.webp', 449, 412, 140); im = h.base
-    yy, xx = np.mgrid[0:im.height, 0:im.width]
-    top = Image.fromarray(((yy < 262) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(3))
+    h = kid('girl'); im = h.base; px, yy, xx = grid(im)
     flowers = Image.new('L', im.size, 0)
-    px = np.asarray(im).astype(int); pink = (px[..., 0] > 140) & ((px[..., 2] >= px[..., 1] - 4) | (px[..., 2] < 125))
+    pink = (px[..., 0] > 140) & ((px[..., 2] >= px[..., 1] - 4) | (px[..., 2] < 125))
     for x, y, r in ((299, 266, 40), (326, 302, 25), (599, 266, 40), (572, 302, 25)): flowers = ImageChops.lighter(flowers, ellipse(im.size, x, y, r, r))
     flowers = ImageChops.multiply(flowers, Image.fromarray((pink * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(0.7)))
-    pins = Image.new('RGBA', im.size); pins.paste(im, (0, 0), flowers)
-    head = ImageChops.lighter(ellipse(im.size, 449, 400, 188, 163), ImageChops.lighter(ellipse(im.size, 268, 392, 42, 48), ellipse(im.size, 630, 392, 42, 48)))
-    rub_out(im, ImageChops.multiply(head, Image.fromarray(((yy > 300) * 255).astype('uint8')))); h.base = collar(im, (240, 190, 74))
-    rub_out(h.base, Image.fromarray(((yy > 330) & (yy < 520) & (abs(xx - 449) > 130) & (px[..., 0] < 130)).astype('uint8') * 255))
-    edge = outline(px, 330, [(380, 205), (430, 203), (470, 194), (505, 176), (528, 152)])
-    hair(h, edge, lambda dx: 246 + 14 * (dx / 150) ** 2, (150, 66, 78), 528, 3200)
-    h.save(h.layer(), keep=ImageChops.invert(top), front=pins)
+    pins = part(im, flowers, dy=-UP - 4)
+    crown = part(im, gray((yy < 262) | ((abs(xx - 449) > 186) & (yy < 300) & (((abs(xx - 449) - 169) / 73) ** 2 + ((yy - 224) / 66) ** 2 < 1)), 3), dy=-UP)
+    h.base = collar(behead(im), (240, 190, 74))
+    edge = outline([(214, 200), (330, 197), (430, 194), (490, 184), (525, 166), (540, 150)])
+    hair(h, edge, lambda dx: 208 + 16 * (dx / 150) ** 2, (150, 58, 66), 540, 222, 3200)
+    crown.alpha_composite(pins); h.save(h.layer(), front=crown)
 
 def plush():
-    h = Head('plush', 'plush.webp', 449, 400, 134); im = h.base
-    yy, xx = np.mgrid[0:im.height, 0:im.width]
-    hat = Image.fromarray(((yy < 232 + 46 * ((xx - 449) / 150) ** 2) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.7))
+    h = kid('plush'); im = h.base; px, yy, xx = grid(im)
+    r, g, b = px[..., 0], px[..., 1], px[..., 2]
+    near = (yy > 160) & (yy < 268) & (abs(xx - 449) < 140) & (yy < 236 + 34 * ((xx - 449) / 130.0) ** 2)
+    hat = near & ((g > r + 8) | ((r - b > 85) & (yy > 215)) | (((xx - 451) / 34) ** 2 + ((yy - 200) / 34) ** 2 < 1) & (r > g + 25))
+    hat = Image.fromarray((hat * 255).astype('uint8')).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(0.7))
+    head = part(im, gray((yy < 335) & (abs(xx - 449) < np.where(yy < 262, 400, np.where(yy < 286, 200, 178))), 1.5), dy=-UP)
+    ears = [part(im, gray((yy > 270) & (yy < 440) & ((xx - 449) * side > 186), 1), dx=-10 * side, dy=-14) for side in (-1, 1)]
+    h.base = behead(im)
+    for e in ears + [head]: h.base.alpha_composite(e)
     tone = lambda x, y, a: mix((255, 249, 238), (222, 176, 154), light(x, y, h) ** 1.5)
-    h.fur(56, tone)
-    h.save(h.layer(), keep=ImageChops.invert(hat), shadow=(92, 52, 38), depth=0.5)
+    h.fur(19, tone, inner=(8, 17), size=(13, 25))
+    h.save(h.layer(), shadow=(92, 52, 38), depth=0.5, front=part(im, hat, dy=-UP))
 
 def lion():
-    h = Head('lion', 'lion.webp', 446, 438, 120); im = h.base; src = im.copy()
+    h = Head('lion', 'lion.webp', 446, 420, 172); im = h.base; src = im.copy()
     px = np.asarray(im).astype(float); yy, xx = np.mgrid[0:im.height, 0:im.width]
     # Xoá mắt mũi: lấy lại màu đỏ của mặt lân theo chỗ sáng tối, thêm hạt giấy
     ell = lambda cx, cy, r, q=None: ((xx - cx) / r) ** 2 + ((yy - cy) / (q or r)) ** 2 <= 1
@@ -213,17 +227,23 @@ def lion():
     hide = ImageChops.multiply(hide, ImageChops.invert(Image.fromarray((white * 255).astype('uint8'))))
     im.paste(red, (0, 0), hide)
     # Mắt nhỏ lại, dạt ra hai bên cho mặt khách nằm giữa
-    for cx, to in ((329, 306), (568, 588)):
+    for cx, to in ((329, 236), (568, 656)):
         r = 90; eye = src.crop((cx - r, 359 - r, cx + r, 359 + r)); eye.putalpha(ellipse(eye.size, r, r, 87, 87, 0.8))
-        q = 62; eye = eye.resize((q * 2, q * 2), Image.LANCZOS)
-        sh = Image.new('RGBA', im.size, (70, 5, 10, 0)); sh.putalpha(ellipse(im.size, to, 360, q - 2, q - 2, 6).point(lambda v: int(v * 0.4)))
-        im.alpha_composite(sh); im.alpha_composite(eye, (to - q, 354 - q))
+        q = 50; eye = eye.resize((q * 2, q * 2), Image.LANCZOS)
+        sh = Image.new('RGBA', im.size, (70, 5, 10, 0)); sh.putalpha(ellipse(im.size, to, 382, q - 2, q - 2, 6).point(lambda v: int(v * 0.4)))
+        im.alpha_composite(sh); im.alpha_composite(eye, (to - q, 376 - q))
     tone = lambda x, y, a: mix((255, 253, 248), (205, 190, 182), light(x, y, h) ** 1.4)
-    h.fur(5, tone, inner=(7, 14), n=580, layers=6, size=(11, 19))
+    h.fur(4, tone, inner=(7, 14), n=760, layers=6, size=(11, 19))
     h.save(h.layer(), shadow=(70, 10, 12), depth=0.5, drop=0.45)
 
 def wgoat():
-    h = Head('wgoat', 'wgoat2.webp', 538, 322, 141); im = h.base; goat = im.copy()
+    h = Head('wgoat', 'wgoat2.webp', 538, 320, 168); im = h.base; goat = im.copy(); _, yy, xx = grid(im)
+    # Tai phải lấy theo tai trái cho cân, sừng nhấc lên khỏi viền lông
+    ear = part(goat, gray((xx < 440) & (yy > 180) & (yy < 296), 1)).transpose(Image.FLIP_LEFT_RIGHT)
+    horns = part(goat, gray(yy < 166, 2), dy=-32)
+    rub_out(im, gray((yy < 170) | ((xx > 640) & (yy < 330)), 1))
+    b = (460, 40, 700, 160); big = horns.crop(b).resize((312, 156), Image.LANCZOS)
+    im.alpha_composite(big, (424, 14)); im.alpha_composite(part(ear, ear.getchannel('A'), dx=2 * 538 - im.width))
     # Xoá mõm: lấy lông lưng bên cạnh đắp sang
     patch = goat.crop((250, 420, 440, 590)); soft = Image.new('L', patch.size, 0)
     ImageDraw.Draw(soft).rounded_rectangle((16, 14, 172, 150), 40, fill=255); soft = soft.filter(ImageFilter.GaussianBlur(9))
@@ -232,11 +252,11 @@ def wgoat():
     def tone(x, y, a):
         c = rgb[int(h.cy + math.sin(a) * h.ry * 0.8), int(h.cx + math.cos(a) * h.rx * 0.86)].mean()
         g = max(c, 170) * 0.5 + 236 * 0.5
-        return np.array([1.0, 0.98, 0.94]) * g * (1.13 - 0.3 * light(x, y, h, 170))
-    h.fur(20, tone, inner=(9, 20), n=620, layers=9, size=(18, 36))
+        return np.array([1.0, 0.98, 0.94]) * g * (1.15 - 0.19 * light(x, y, h, 170))
+    h.fur(14, tone, inner=(9, 19), n=760, layers=9, size=(16, 32))
     h.save(h.layer(), shadow=(66, 52, 42), depth=0.5, drop=0.3)
 
 for f in (boy, girl, plush, lion, wgoat):
     if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()
 mask = Image.new('RGBA', (S, S), (0, 0, 0, 0)); mask.putalpha(ellipse((S, S), S / 2, S / 2, RX * S + 2, RY * S + 2, 1.2))
-mask.save(DIR + 'face_hole.webp', lossless=True)
+mask.save(DIR + 'big_hole.webp', lossless=True)
