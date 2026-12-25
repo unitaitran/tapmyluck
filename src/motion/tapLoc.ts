@@ -5,18 +5,17 @@ import './tapLoc.css'
 const DRAG = 10
 const MOST = 8
 
-/** Bấm vào đâu cũng như gõ cửa: chữ "cốc!", "lộc!" thay phiên bật ra kèm tiếng gõ. Chạy một lần cho cả web */
+/** Bấm vào đâu chữ "lộc!" bật ra ở đó, kèm tiếng gõ nhỏ. Chạy một lần cho cả web */
 export function startTapLoc() {
   const layer = document.createElement('div')
   layer.className = 'taps'
   layer.setAttribute('aria-hidden', 'true')
   document.body.append(layer)
   // Tải trước font để chữ đầu tiên không hiện bằng font khác
-  document.fonts?.load("600 33px 'Lexend'", 'cốc! lộc!').catch(() => {})
+  document.fonts?.load("600 33px 'Lexend'", 'lộc!').catch(() => {})
 
   let from = { x: 0, y: 0 }
   let last = { x: 0, y: 0, at: -1000 }
-  let first = false
   window.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY } }, { capture: true, passive: true })
 
   // Nghe sau cùng, để lúc bấm tắt loa thì tiếng gõ cũng im luôn
@@ -32,19 +31,18 @@ export function startTapLoc() {
     // Bấm vào nhãn thì trình duyệt tự bấm thêm vào ô bên trong, chỉ tính một lần
     if (e.timeStamp - last.at < 40 && x === last.x && y === last.y) return
     last = { x, y, at: e.timeStamp }
-    first = !first
-    playTap(first)
-    if (x || y) pop(layer, x, y, first ? 'cốc!' : 'lộc!')
+    playTap()
+    if (x || y) pop(layer, x, y)
   })
 }
 
-function pop(layer: HTMLElement, x: number, y: number, text: string) {
+function pop(layer: HTMLElement, x: number, y: number) {
   const tap = document.createElement('div')
   tap.className = 'tap'
   tap.style.left = `${x}px`
   tap.style.top = `${y}px`
   const word = document.createElement('b')
-  word.textContent = text
+  word.textContent = 'lộc!'
   // Sát mép thì lùi vào cho chữ không bị cắt
   word.style.left = `${Math.max(46, Math.min(innerWidth - 46, x)) - x}px`
   word.style.top = `${Math.max(76, y) - y}px`

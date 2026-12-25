@@ -85,9 +85,9 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Trên màn hình gọi là "lì xì", không gọi là "thiệp".
 - Ảnh story: mã in trên phong bao (`src/lib/story.ts`, vị trí ở `STORY` trong `src/card/scenes.ts`). Đổi cảnh thì chạy `npm run anh-link`.
 - Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
-- Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
+- Nhạc kiểu hộp nhạc, chậm và nhỏ (Tài chê bản gảy đàn cũ là gắt). Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
 - Ảnh động gửi bạn bè: `public/gif`, vẽ bằng `npm run anh-dong` từ `src/screens/ShotGif.tsx`. Đổi cảnh thì phải vẽ lại.
 - Dê trắng đã làm mập hơn bằng `scripts/de-map.py` (hình gốc ở `anh-goc/wgoat.webp`). Đổi hình trong `public/img` thì đặt tên mới, vì máy khách giữ hình cũ một ngày.
 - Ảnh story, ảnh động, ảnh xem trước gọi trong web đều qua `src/lib/art.ts` để có dấu phiên bản, tránh ghép nền cũ với bố cục mới.
 - Icon trên tab là bao lì xì, hình gốc `anh-goc/li-xi.svg`.
-- Bấm vào đâu cũng hiện "cốc!" hoặc "lộc!" kèm tiếng gõ (`src/motion/tapLoc.ts`). Kéo thì không tính. Tắt loa ở màn nhận thì tiếng gõ cũng tắt.
+- Bấm vào đâu cũng hiện "lộc!" kèm tiếng gõ (`src/motion/tapLoc.ts`). Kéo thì không tính. Tắt loa ở màn nhận thì tiếng gõ cũng tắt.
