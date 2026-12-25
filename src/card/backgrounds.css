@@ -1,0 +1,27 @@
+.bg-cloud {
+  background:
+    radial-gradient(circle at 12% 100%, #fff 0 62px, transparent 63px), radial-gradient(circle at 36% 104%, #fff 0 78px, transparent 79px),
+    radial-gradient(circle at 64% 103%, #fff 0 70px, transparent 71px), radial-gradient(circle at 90% 100%, #fff 0 74px, transparent 75px),
+    radial-gradient(circle at 24% 92%, #ffe3ea 0 74px, transparent 75px), radial-gradient(circle at 52% 91%, #ffe3ea 0 84px, transparent 85px), radial-gradient(circle at 80% 92%, #ffe3ea 0 78px, transparent 79px),
+    radial-gradient(circle at 50% 42%, #fff6e8 0, #ffd3dc 45%, #ffb3c6 100%);
+}
+.bg-moon {
+  background:
+    radial-gradient(circle at 14% 12%, #ffe9b8 0 1.5px, transparent 2.5px), radial-gradient(circle at 82% 7%, #ffe9b8 0 2px, transparent 3px), radial-gradient(circle at 30% 6%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 44%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 6% 42%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 70% 17%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle 150px at var(--at, 50%) 40%, #fff6d8 0, #ffe2a0 86%, #ffd98a 99%, transparent 100%),
+    radial-gradient(circle 270px at var(--at, 50%) 40%, rgb(255 214 130 / 55%), transparent),
+    linear-gradient(#24123f, #5a2257 55%, #a63a5b);
+}
+.bg-rays {
+  background:
+    radial-gradient(circle at var(--at, 50%) 46%, rgb(255 214 120 / 75%), transparent 58%),
+    repeating-conic-gradient(from 0deg at var(--at, 50%) 46%, #c4161f 0 9deg, #dd2f2b 9deg 18deg);
+}
+.bg-gingham {
+  background-color: #fff5f6;
+  background-image: linear-gradient(90deg, rgb(244 122 152 / 38%) 50%, transparent 50%), linear-gradient(rgb(244 122 152 / 38%) 50%, transparent 50%);
+  background-size: 52px 52px;
+}
+.bg-mint { background: radial-gradient(circle, rgb(255 255 255 / 75%) 0 4px, transparent 5px) 0 0 / 34px 34px, linear-gradient(160deg, #bfe6d2, #8fcdb2); }
+.bg-peach { background: radial-gradient(circle at 80% 8%, #fff3c9, transparent 42%), linear-gradient(165deg, #ffe7cf, #ffc9bd 60%, #f9aeb4); }

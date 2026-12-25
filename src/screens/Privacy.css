@@ -1,0 +1,7 @@
+.privacy .back { border: 0; padding: 0; background: none; cursor: pointer; }
+.privacy { position: relative; min-height: 100vh; padding: 64px 24px 48px; background: var(--paper) url(/img/paper.webp) top / 390px auto; }
+.privacy > h1, .privacy section { max-width: 620px; margin-inline: auto; }
+.privacy section { margin-top: 24px; }
+.privacy h2 { font: 800 21px/1.2 var(--display); color: var(--red); }
+.privacy p { margin-top: 8px; }
+@media (min-width: 900px) { .privacy { padding-top: 88px; font-size: 18px; } .privacy > h1 { font-size: 56px; } .privacy h2 { font-size: 25px; } }

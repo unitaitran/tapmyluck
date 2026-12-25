@@ -1,0 +1,9 @@
+.wish .screen-visual { padding-top: 62px; }
+.wish-card { width: clamp(180px, (100vh - 500px) * 0.68, 260px); margin-bottom: -64px; z-index: 1; }
+.wish-card .card { box-shadow: 0 12px 24px rgb(20 4 2 / 45%); }
+.wish .screen-inner { padding-top: 82px; }
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .wish .screen-visual { padding: 0; }
+  .wish-card { width: min(46vw, (100vh - 64px) * 0.75); margin: 0; }
+  .wish .screen-inner { padding-top: 58px; }
+}

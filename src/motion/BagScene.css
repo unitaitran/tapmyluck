@@ -1,0 +1,66 @@
+.scene-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Nền caro, chấm bi vẽ bằng CSS cần to hơn khi phủ cả trang */
+.scene-back.bg-gingham { background-size: 72px 72px; }
+.scene-back.bg-cloud {
+  background:
+    radial-gradient(circle at 50% 100%, #fff 0 84px, transparent 85px) 0 100% / 150px 90px repeat-x,
+    radial-gradient(circle at 50% 100%, #ffe3ea 0 118px, transparent 119px) 60px 100% / 210px 124px repeat-x,
+    radial-gradient(circle at 50% 42%, #fff6e8 0, #ffd3dc 45%, #ffb3c6 100%);
+}
+.bg-stamp { background: radial-gradient(circle at 50% 55%, #fff6dc, #ffd9a0 55%, #f3a570); }
+.bg-foil { background: radial-gradient(circle at 50% 45%, rgb(214 60 50 / 80%), transparent 62%), url(/img/redpaper.webp) center / cover; }
+.bg-wall { background: linear-gradient(#fdf4e3, #f7dfc6); }
+
+.bag-nudge { position: absolute; inset: 0; transform-origin: 50% 40%; animation: nudge 2.6s ease-in-out infinite; }
+.bag-who { position: absolute; max-width: none; pointer-events: none; }
+.bag-hand { overflow: hidden; }
+.bag-hand img { max-width: none; }
+.bag-env { position: absolute; left: 98px; top: 300px; width: 194px; height: 298px; perspective: 900px; cursor: pointer; filter: drop-shadow(0 10px 14px rgb(20 4 2 / 40%)); transform-origin: 50% 0; }
+.has-wgoat .bag-env { top: 246px; }
+.has-lion .bag-env { top: 338px; transform: scale(0.94); }
+.has-none .bag-env { top: 222px; transform: scale(1.14); }
+.has-none { animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1.5deg); } }
+.bag-prop { position: absolute; max-width: none; pointer-events: none; filter: drop-shadow(0 4px 5px rgb(20 4 2 / 28%)); animation: prop 3.6s ease-in-out infinite; }
+@keyframes prop { 50% { transform: translateY(-7px) rotate(4deg); } }
+.bag-effect { position: absolute; left: -84px; top: 0; width: 558px; height: 744px; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent); }
+.bag-effect canvas { -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+
+.bag-sun { position: absolute; left: 25px; top: 180px; width: 340px; height: 340px; border-radius: 50%; background: #d9562f; opacity: 0.9; }
+.bag-window { position: absolute; left: 22px; top: 176px; width: 346px; height: 440px; border: 9px solid #a30f16; border-radius: 173px 173px 0 0; outline: 3px solid var(--foil); outline-offset: 6px; overflow: hidden; }
+.bag-window img { width: 100%; height: 100%; object-fit: cover; }
+.bag-window::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#a30f16, #a30f16) center / 6px 100% no-repeat, linear-gradient(#a30f16, #a30f16) 0 36% / 100% 6px no-repeat; }
+.bag-banner { position: absolute; left: 8px; top: 176px; width: 62px; height: 420px; padding: 16px 0; display: flex; align-items: center; justify-content: center; background: url(/img/redpaper.webp) center / cover; border: 2px solid var(--foil); color: #ffdf8e; font: 700 25px/2.6 'Charm', cursive; text-align: center; overflow: hidden; }
+.bag-banner span { display: block; }
+.bag-banner.is-right { left: auto; right: 8px; }
+.bag-chat { position: absolute; left: 20px; right: 20px; top: 74px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.bag-chat p { padding: 9px 17px; border-radius: 20px 20px 20px 5px; background: #fff; color: var(--ink); font-size: 18px; font-weight: 600; box-shadow: 0 3px 8px rgb(120 30 30 / 20%); animation: bubble 0.45s 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+.bag-chat p + p { animation-delay: 1s; }
+
+/* Mặt trước phong bao, phần trên 39px nằm dưới nắp */
+.print { position: absolute; inset: 0; padding-top: 58px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.print i { display: grid; place-items: center; width: 122px; height: 122px; border: 3px solid currentColor; border-radius: 50%; box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 5.5px currentColor; }
+.print i img { width: 84px; max-height: 98px; object-fit: contain; }
+.print strong { margin-top: 12px; font: 900 34px/1.1 var(--display); white-space: nowrap; }
+.print span { margin-top: 4px; font: 600 13.5px/1.2 var(--text); }
+.print.is-diamond i { margin: 20px 0 24px; width: 104px; height: 104px; border-radius: 0; rotate: 45deg; }
+.print.is-diamond i > * { rotate: -45deg; }
+.print.is-diamond b { font: 700 46px/1.2 'Charm', cursive; }
+.print.is-diamond i img { max-height: 112px; }
+.print.is-calendar { padding-top: 39px; }
+.print.is-calendar em { width: 100%; padding: 8px 0; background: #a30f16; color: #ffdf8e; font: 800 19px/1.2 var(--display); }
+.print.is-calendar strong { margin-top: 0; font-size: 142px; line-height: 1; }
+.print.is-calendar span { font: 900 22px/1.2 var(--display); }
+.print.is-ticket { inset: 48px 9px 9px; padding: 26px 0 0; border: 2px dashed currentColor; }
+.print.is-ticket strong { font-size: 27px; }
+.print.is-ticket::after { content: 'Còn hạn'; margin-top: 24px; width: 92px; height: 92px; display: grid; place-items: center; border: 4px double currentColor; border-radius: 50%; font: 900 18px/1 var(--display); transform: rotate(-14deg); }
+.print.is-mail { padding-top: 96px; box-shadow: inset 0 0 0 9px #fffaf0; }
+.print.is-mail::before { content: ''; position: absolute; inset: 0; border: 9px solid; border-image: repeating-linear-gradient(135deg, #c4161f 0 10px, #fffaf0 10px 18px, #2f7d6b 18px 28px, #fffaf0 28px 36px) 9; }
+.print.is-mail i { width: 74px; height: 82px; border-radius: 0; border-style: dashed; border-width: 2px; box-shadow: none; }
+.print.is-mail i img { width: 56px; }
+.print.is-mail span { max-width: 130px; }
+.print-mark { position: absolute; right: 18px; top: 52px; width: 74px; opacity: 0.7; rotate: -8deg; }
+.print.is-candy i { border: 0; box-shadow: none; background: #fff; }
+.print.is-candy i img { width: 104px; }
+.print.is-candy strong { padding: 2px 12px; background: #fff; border-radius: 20px; }
+.print.is-candy span { padding: 2px 10px; background: #fff; border-radius: 10px; }

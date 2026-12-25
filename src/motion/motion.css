@@ -1,0 +1,36 @@
+.petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Chuyển màn: màn cũ trượt đi, màn mới trượt vào, tấm thiệp bay liền từ màn này sang màn kia */
+::view-transition-old(root) { animation: 0.2s ease-in both vt-out; }
+::view-transition-new(root) { animation: 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both vt-in; }
+::view-transition-group(thiep) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1); }
+@keyframes vt-out { to { opacity: 0; transform: translateX(calc(var(--nav, 1) * -28px)); } }
+@keyframes vt-in { from { opacity: 0; transform: translateX(calc(var(--nav, 1) * 40px)); } }
+html[data-nav='back'] { --nav: -1; }
+
+.btn { transition: transform 0.15s, background-color 0.15s; }
+.btn:active { transform: scale(0.97); }
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 227 160 / 45%) 50%, transparent 58%);
+  transform: translateX(-100%);
+  animation: shine 4.5s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes shine { 0% { transform: translateX(-100%); } 28%, 100% { transform: translateX(100%); } }
+
+/* Nghiêng cả tấm như cầm trên tay, từng lớp bên trong trượt lệch nhau tạo chiều sâu */
+.tilt { transform: perspective(900px) rotateY(calc(var(--px, 0) * var(--tilt, 9) * 1deg)) rotateX(calc(var(--py, 0) * var(--tilt, 9) * -1deg)); }
+.is-live .card-bg { scale: 1.06; translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -5px); }
+.is-live .card-layer, .is-live .card-half, .is-live .qr-card, .is-live .t5-env, .is-live .t5-lip, .is-live .t2-diamond, .is-live .t2-loc { translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 4px); }
+.is-live .t6-title, .is-live .t5-title, .is-live .t5-text, .is-live .t4-title { translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px); }
+.is-live .sticker { translate: calc(var(--px, 0) * 11px) calc(var(--py, 0) * 8px); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .shine::after { display: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
+}

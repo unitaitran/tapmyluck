@@ -1,0 +1,94 @@
+:root {
+  --red: #a30f16;
+  --red-deep: #8e0f16;
+  --paper: #fbf1df;
+  --ink: #2a0f0b;
+  --gold: #f3c766;
+  --foil: #d9a648;
+  --display: 'Phudu', sans-serif;
+  --text: 'Archivo', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font: 900 40px/1.12 var(--display); color: var(--red); }
+img { display: block; }
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 10px 20px;
+  border: 2px solid var(--red);
+  font: 800 22px/1.2 var(--display);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn-main { background: var(--red); color: var(--paper); }
+.btn-line { background: transparent; color: var(--red); }
+.btn:active { background: var(--red-deep); color: var(--paper); }
+.btn:focus-visible { outline: 3px solid var(--foil); outline-offset: 3px; }
+@media (hover: hover) {
+  .btn-main:hover { background: var(--red-deep); }
+  .btn-line:hover { background: rgb(163 15 22 / 8%); }
+  .btn-line:active { background: var(--red-deep); }
+}
+
+
+.btn:disabled { opacity: 0.6; }
+
+.back, .step { position: absolute; z-index: 10; top: 14px; height: 44px; color: var(--ink); }
+.back { left: 14px; display: grid; place-items: center; width: 44px; }
+.back:focus-visible { outline: 3px solid var(--foil); }
+.step { right: 24px; font-size: 15px; font-weight: 600; line-height: 44px; pointer-events: none; }
+.text-link { display: block; min-height: 44px; padding: 0; border: 0; background: none; font: 600 15px/44px var(--text); color: var(--ink); text-align: center; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.field { display: block; font-size: 15px; font-weight: 600; }
+.field input, .field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border: 1.5px solid #7a4b3a;
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.45 var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field textarea { height: 112px; resize: none; }
+.field input:focus, .field textarea:focus { outline: 3px solid var(--foil); }
+.alert { padding: 10px 14px; border-left: 4px solid var(--red); background: #fff; font-size: 15px; }
+
+/* Khung chung: ảnh ở trên, giấy ở dưới. Máy tính thì ảnh bên trái, giấy bên phải */
+.screen { position: relative; display: flex; flex-direction: column; min-height: 100vh; background: center / cover; overflow-x: hidden; }
+.screen-visual { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; }
+.screen-paper { flex: 1; background: var(--paper) url(/img/paper.webp) top / 390px auto; box-shadow: 0 -6px 18px rgb(42 15 11 / 35%); }
+.screen-inner { display: flex; flex-direction: column; gap: 12px; max-width: 488px; min-height: 100%; margin: 0 auto; padding: 24px 24px max(24px, env(safe-area-inset-bottom)); }
+@supports (height: 100svh) { .screen { min-height: 100svh; } }
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .screen { flex-direction: row; }
+  .screen .back { background: var(--paper); }
+  .screen-visual { flex: 56; justify-content: center; min-width: 0; }
+  .screen-paper { flex: 44; min-width: 0; box-shadow: -6px 0 18px rgb(42 15 11 / 35%); }
+  .screen-inner { justify-content: center; max-width: 600px; padding: 58px clamp(24px, 4vw, 72px) 24px; }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  .screen-inner { gap: 18px; }
+  .screen .btn { min-height: 72px; font-size: 26px; }
+  .field, .field input, .field textarea { font-size: 18px; }
+}

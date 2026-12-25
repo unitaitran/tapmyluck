@@ -1,0 +1,87 @@
+.bag { position: relative; height: 100vh; overflow: hidden; background: var(--paper); }
+@supports (height: 100svh) { .bag { height: 100svh; } }
+.bag h1 { position: relative; z-index: 3; max-width: 488px; margin: 0 auto; padding: min(40px, 5vh) 24px 0; font-size: min(44px, 11.2vw, 6.4vh); overflow-wrap: anywhere; color: #fff3dc; text-shadow: 0 2px 12px rgb(40 0 10 / 65%); }
+.bag.is-light h1 { color: var(--red); text-shadow: 0 0 10px rgb(255 246 232 / 80%); }
+/* Tên dài vẫn gọn trong hai dòng */
+.bag.has-long-name h1 { font-size: min(32px, 8.2vw, 5vh); }
+/* Con dê bám theo mép dưới để máy cao hay thấp đều thấy trọn phong bao */
+.bag-scene { position: absolute !important; left: 50%; bottom: 0; width: min(100vw, 100vh * 0.462, 560px); transform: translateX(-50%); }
+.bag-petals { z-index: 2; }
+.bag-env .env3d { transform: rotateZ(-3deg) rotateY(calc(var(--px, 0) * 16deg)) rotateX(calc(var(--py, 0) * -5deg)); }
+.bag-action { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; max-width: 488px; margin: 0 auto; padding: 0 24px max(44px, env(safe-area-inset-bottom)); }
+.bag-action .btn { width: 100%; }
+/* Nền tối hoặc nền đỏ thì nút vàng mới nổi */
+.bag:not(.is-light) .btn-main { border-color: #f3c766; background: #f3c766; color: #7d0a11; }
+@keyframes nudge { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(1.6deg); } 84% { transform: rotate(-1.6deg); } 92% { transform: rotate(1deg); } }
+
+/* Bóc bao, 1,9 giây: bao rời miệng dê xoay một vòng, nắp bật lên, thiệp trồi ra */
+.is-opening .bag-nudge { animation: none; }
+.is-opening h1, .is-opening .bag-action { opacity: 0; transition: opacity 0.25s; }
+.is-opening .bag-who, .is-opening .bag-prop, .is-opening .bag-chat { animation: goat-away 0.6s ease-in forwards; }
+.is-opening .bag-env { z-index: 2; }
+.is-opening .env3d { animation: env-spin 1s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.is-opening .env-flap { animation: flap 0.45s 0.9s ease-in-out forwards; }
+.is-opening .env-slip { animation: slip 0.65s 1.2s cubic-bezier(0.3, 0.9, 0.4, 1.1) forwards; }
+@keyframes goat-away { to { transform: translateY(60px) scale(0.94); opacity: 0; } }
+@keyframes env-spin {
+  0% { transform: rotateZ(-3deg); }
+  25% { transform: translateY(24px) rotateZ(4deg) scale(1.02); }
+  100% { transform: translateY(70px) rotateZ(0) rotateY(360deg) rotateX(-6deg) scale(1.16); }
+}
+@keyframes flap { to { transform: translateZ(-5px) rotateX(180deg); } }
+@keyframes slip { to { transform: translateY(-205px); } }
+
+.opened .screen-visual { padding: 28px 16px 0; gap: 14px; }
+.opened h1 { width: 100%; max-width: 440px; padding: 0 8px; font-size: clamp(27px, 8.2vw, 36px); color: var(--paper); text-shadow: 0 2px 14px rgb(60 5 5 / 60%); white-space: nowrap; }
+.opened-card { width: min(100%, 440px); margin-bottom: -28px; z-index: 1; --tilt: 5; }
+.opened-card .card { box-shadow: 0 12px 28px rgb(20 4 2 / 50%); }
+.opened h1 { position: relative; }
+.opened .screen-inner { padding-top: 42px; }
+.opened-hint { font-size: 14px; text-align: center; }
+.opened-wish { font-size: 18px; font-weight: 600; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
+.opened-from { text-align: center; }
+.opened .btn { margin-top: 8px; }
+
+.bag-error { display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 488px; min-height: 100vh; margin: 0 auto; padding: 24px; }
+
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  /* Phủ màu giấy bên trái cho chữ đỏ dễ đọc */
+  .bag::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgb(40 4 10 / 62%) 20%, transparent 62%); }
+  .bag.is-light::before { background: linear-gradient(90deg, var(--paper) 30%, rgb(251 241 223 / 0) 68%); }
+  .bag .bag-scene { z-index: 2; }
+  .bag .scene-back { --at: 72%; }
+  .bag h1 { position: absolute; left: 6vw; bottom: 50%; width: 44vw; max-width: none; margin: 0; padding: 0; font-size: clamp(28px, 5vw, 88px); }
+  .bag.has-long-name h1 { font-size: clamp(24px, 4vw, 68px); }
+  .bag-scene { left: 72%; width: min(48vw, 100vh * 0.68); bottom: -22vh; }
+  .bag-action { left: 6vw; right: auto; bottom: auto; top: calc(50% + 28px); width: min(36vw, 440px); margin: 0; padding: 0; }
+  .opened .screen-visual { padding: 16px; }
+  .opened h1 { width: auto; max-width: none; font-size: clamp(24px, 4vw, 60px); }
+  .opened-card { width: min(48vw, (100vh - 150px) * 0.75); margin: 0; }
+  .opened .screen-inner { padding-top: 24px; }
+}
+@media (min-width: 1200px) and (min-height: 700px) {
+  .bag-action .btn { min-height: 80px; font-size: 30px; }
+  .opened-wish { font-size: 28px; }
+  .opened-from { font-size: 20px; }
+  .opened-hint { font-size: 17px; }
+}
+
+.opened-wish span { animation: word 0.45s ease-out backwards; }
+@keyframes word { from { opacity: 0; } }
+
+/* Điện thoại nằm ngang: dành chỗ cho thiệp to hơn để mã còn quét được */
+@media (max-height: 500px) and (min-width: 640px) and (orientation: landscape) {
+  .opened .screen-visual { padding: 8px; gap: 8px; }
+  .opened h1 { font-size: 22px; }
+  .opened-card { width: min(48vw, (100vh - 60px) * 0.75); --tilt: 2; }
+}
+
+/* Bóc xong vẫn ở trong cảnh của mẫu, làm mờ đi cho thiệp nổi lên */
+.opened > .scene-back { inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); max-width: none; filter: blur(5px); }
+.opened { overflow: hidden; }
+.opened .screen-paper { position: relative; }
+.opened.is-light h1 { color: var(--red); text-shadow: 0 0 10px rgb(255 246 232 / 80%); }
+.care-row { display: flex; justify-content: center; gap: 24px; }
+.sound { position: absolute; z-index: 5; top: 0; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff3dc; cursor: pointer; }
+.is-light .sound { color: var(--red); }
+.sound:focus-visible { outline: 3px solid var(--foil); }

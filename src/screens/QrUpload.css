@@ -1,0 +1,25 @@
+.upload { --vh: 100vh; }
+@supports (height: 100svh) { .upload { --vh: 100svh; } }
+.upload .screen-visual { padding: 56px 24px 22px; }
+/* Thiệp co theo chiều cao để nút bên dưới luôn nằm trong màn hình đầu */
+.upload-card { width: min(100%, clamp(165px, (var(--vh) - 376px) * 0.75, 420px)); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.upload-card span { display: block; }
+.upload-card .card { box-shadow: 0 10px 24px rgb(20 4 2 / 45%); }
+.upload-card:focus-visible { outline: 3px solid var(--foil); outline-offset: 6px; }
+.upload .screen-paper { z-index: 1; }
+.upload h1 { font-size: clamp(28px, 8.4vw, 33px); }
+.upload .btn { margin-top: 8px; }
+@media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+  .upload .screen-visual { padding: 24px; }
+  .upload-card { width: min(46vw, (var(--vh) - 70px) * 0.75); }
+  .upload h1 { font-size: clamp(30px, 3.6vw, 56px); }
+}
+
+.upload-big { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgb(42 15 11 / 92%); }
+.upload-big > div { width: min(100%, (100vh - 110px) * 0.75); }
+.upload-big .btn { width: 100%; max-width: 340px; margin: 0; }
+@media (max-height: 500px) { .upload-big { flex-direction: row; } .upload-big > div { width: calc((100vh - 24px) * 0.75); } .upload-big .btn { width: 160px; } }
+
+/* Nhận được mã thì tấm thiệp lật một vòng để lộ mã mới */
+.upload-card .is-done { animation: flip-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@keyframes flip-in { from { transform: perspective(900px) rotateY(-180deg) scale(0.8); } to { transform: perspective(900px) rotateY(0) scale(1); } }

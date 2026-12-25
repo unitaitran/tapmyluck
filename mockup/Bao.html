@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Vào web: bóc bao</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@600;800;900&family=Archivo:wght@400;600&display=swap">
+<style>body{margin:0}a{color:#A30F16}a:hover{color:#6E0A0F}.nudge{animation:nudge 2.6s ease-in-out infinite}@keyframes nudge{0%,70%,100%{transform:rotate(0deg)}76%{transform:rotate(1.6deg)}84%{transform:rotate(-1.6deg)}92%{transform:rotate(1deg)}}@media (prefers-reduced-motion: reduce){.nudge{animation:none}}</style>
+</head><body><template id="tpl">
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#2A0F0B url(../public/img/day2.jpg) center/cover;font-family:'Archivo',sans-serif;color:#2A0F0B">
+<h1 style="position:absolute;left:24px;right:24px;top:40px;margin:0;font:900 44px/1.12 'Phudu',sans-serif;color:#A30F16;">Minh gửi bạn<br>một bao lộc</h1><div class="nudge" style="position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:50% 40%"><img src="../public/img/wgoat.webp" alt="Dê trắng đeo khăn đỏ" style="position:absolute;left:-36px;top:104px;width:430px;height:744px;display:block;"><img src="../public/img/env.jpg" alt="Phong bao lì xì" style="position:absolute;left:98px;top:346px;width:194px;height:298px;display:block;box-shadow:0 10px 22px rgba(20,4,2,.45);transform:rotate(-3deg);"><img src="../public/img/wlip.webp" alt="" style="position:absolute;left:-36px;top:104px;width:430px;height:744px;display:block;"></div><a href="Open.html" style="position:absolute;left:24px;right:24px;top:738px;height:60px;display:flex;align-items:center;justify-content:center;background:#A30F16;color:#FBF1DF;text-decoration:none;font:800 23px 'Phudu',sans-serif;letter-spacing:.3px">Bóc bao</a>
+</div>
+</template><div id="root"></div><script>
+class DCLogic{setState(u){const p=typeof u==='function'?u(this.state):u;this.state={...this.state,...p};draw();}}
+const T=document.getElementById('tpl');const R=document.getElementById('root');
+const get=(p,sc)=>{p=p.trim();if(p==='true')return true;if(p==='false')return false;return p.split('.').reduce((o,k)=>o==null?o:o[k],sc)};
+const whole=/^\{\{([^}]*)\}\}$/;let nodes=new Map();
+function build(n,sc,out,key){ if(n.nodeType===3){out.appendChild(document.createTextNode(n.textContent.replace(/\{\{([^}]*)\}\}/g,(m,p)=>get(p,sc))));return}
+ if(n.nodeType!==1)return; const t=n.localName;
+ if(t==='sc-if'){const v=get(n.getAttribute('value').match(whole)[1],sc);if(v)[...n.childNodes].forEach((c,i)=>build(c,sc,out,key+'.'+i));return}
+ if(t==='sc-for'){const l=get(n.getAttribute('list').match(whole)[1],sc)||[];l.forEach((it,j)=>[...n.childNodes].forEach((c,i)=>build(c,{...sc,[n.getAttribute('as')]:it,$index:j},out,key+'.'+j+'.'+i)));return}
+ let e=nodes.get(key);if(!e){e=n.cloneNode(false);[...e.attributes].forEach(a=>{if(a.name.startsWith('on'))e.removeAttribute(a.name)});nodes.set(key,e)} 
+ [...n.attributes].forEach(a=>{const w=a.value.match(whole);if(a.name.startsWith('on')){e['on'+a.name.slice(2).toLowerCase()]=get(w[1],sc);return} const v=a.value.replace(/\{\{([^}]*)\}\}/g,(m,p)=>{const q=get(p,sc);if(q===undefined)window.BAD=(window.BAD||[]).concat(p);return q});if(e.getAttribute(a.name)!==v)e.setAttribute(a.name,v);if(a.name==='value')e.value=v});
+ const kids=document.createDocumentFragment();[...n.childNodes].forEach((c,i)=>build(c,sc,kids,key+'.'+i));
+ const want=[...kids.childNodes];const f=document.createDocumentFragment;want.forEach((c,i)=>{if(e.childNodes[i]!==c)e.insertBefore(c,e.childNodes[i]||null)});while(e.childNodes.length>want.length)e.lastChild.remove(); out.appendChild(e)}
+
+class Component extends DCLogic { renderVals() { return {}; } }
+
+const I=new Component();function draw(){const f=document.createDocumentFragment();[...T.content.childNodes].forEach((c,i)=>{if(c.nodeType===1)build(c,I.renderVals(),f,'r'+i)});if(!R.firstChild)R.appendChild(f);else{const a=f.firstChild;if(R.firstChild!==a)R.replaceChildren(a)}}draw();</script></body></html>

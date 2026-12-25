@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Bạn bè thấy story</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@600;800;900&family=Archivo:wght@400;600&display=swap">
+<style>body{margin:0}a{color:#A30F16}a:hover{color:#6E0A0F}</style>
+</head><body><template id="tpl">
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#2A0F0B url(../public/img/day1.jpg) center/cover;font-family:'Archivo',sans-serif;color:#2A0F0B">
+<h1 style="position:absolute;left:24px;right:24px;top:44px;margin:0;font:900 44px/1.12 'Phudu',sans-serif;color:#A30F16;">Dê nhà Minh<br>có lộc cho bạn</h1><img src="../public/img/wgoat.webp" alt="Dê trắng đeo khăn đỏ" style="position:absolute;left:-42px;top:167px;width:440px;height:761px;display:block;"><div style="position:absolute;left:0;top:500px;width:390px;height:344px;background:#FBF1DF url(../public/img/paper.jpg) top/390px auto;box-shadow:0 -6px 18px rgba(42,15,11,.35)"></div><img src="../public/img/envl.jpg" alt="Phong bao lì xì" style="position:absolute;left:93px;top:414px;width:204px;height:113px;display:block;box-shadow:0 10px 22px rgba(20,4,2,.45);transform:rotate(-5deg);"><img src="../public/img/wlip.webp" alt="" style="position:absolute;left:-42px;top:167px;width:440px;height:761px;display:block;"><div style="position:absolute;left:24px;right:24px;top:570px;display:flex;align-items:center;gap:20px"><div style="width:150px;height:150px;box-sizing:border-box;padding:12px;background:#fff;border:3px solid #A30F16;flex:none"><svg viewBox="0 0 100 100" width="120" height="120" role="img" aria-label="Mã QR mở web, minh hoạ"><path d="M4 4h28v28H4zM68 4h28v28H68zM4 68h28v28H4z" fill="#8E0F16"/><path d="M9 9h18v18H9zM73 9h18v18H73zM9 73h18v18H9z" fill="#fff"/><path d="M14 14h8v8h-8zM78 14h8v8h-8zM14 78h8v8h-8zM40 6h8v8h-8zM50 18h8v16h-8zM40 40h16v8H40zM6 42h10v10H6zM24 48h8v8h-8zM68 40h8v16h-8zM82 50h10v10H82zM42 62h8v18h-8zM56 70h20v8H56zM72 82h14v8H72zM52 86h8v8h-8z" fill="#8E0F16"/></svg></div><div style="font:800 27px/1.15 'Phudu',sans-serif;color:#2A0F0B">Quét mã hoặc bấm link để bóc bao</div></div><a href="Bao.html" style="position:absolute;left:24px;right:24px;top:748px;height:54px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#A30F16;text-decoration:none;font-size:18px;font-weight:600;box-shadow:0 4px 12px rgba(42,15,11,.25)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A30F16" stroke-width="2.4" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>[tên web]/minh</a>
+</div>
+</template><div id="root"></div><script>
+class DCLogic{setState(u){const p=typeof u==='function'?u(this.state):u;this.state={...this.state,...p};draw();}}
+const T=document.getElementById('tpl');const R=document.getElementById('root');
+const get=(p,sc)=>{p=p.trim();if(p==='true')return true;if(p==='false')return false;return p.split('.').reduce((o,k)=>o==null?o:o[k],sc)};
+const whole=/^\{\{([^}]*)\}\}$/;let nodes=new Map();
+function build(n,sc,out,key){ if(n.nodeType===3){out.appendChild(document.createTextNode(n.textContent.replace(/\{\{([^}]*)\}\}/g,(m,p)=>get(p,sc))));return}
+ if(n.nodeType!==1)return; const t=n.localName;
+ if(t==='sc-if'){const v=get(n.getAttribute('value').match(whole)[1],sc);if(v)[...n.childNodes].forEach((c,i)=>build(c,sc,out,key+'.'+i));return}
+ if(t==='sc-for'){const l=get(n.getAttribute('list').match(whole)[1],sc)||[];l.forEach((it,j)=>[...n.childNodes].forEach((c,i)=>build(c,{...sc,[n.getAttribute('as')]:it,$index:j},out,key+'.'+j+'.'+i)));return}
+ let e=nodes.get(key);if(!e){e=n.cloneNode(false);[...e.attributes].forEach(a=>{if(a.name.startsWith('on'))e.removeAttribute(a.name)});nodes.set(key,e)} 
+ [...n.attributes].forEach(a=>{const w=a.value.match(whole);if(a.name.startsWith('on')){e['on'+a.name.slice(2).toLowerCase()]=get(w[1],sc);return} const v=a.value.replace(/\{\{([^}]*)\}\}/g,(m,p)=>{const q=get(p,sc);if(q===undefined)window.BAD=(window.BAD||[]).concat(p);return q});if(e.getAttribute(a.name)!==v)e.setAttribute(a.name,v);if(a.name==='value')e.value=v});
+ const kids=document.createDocumentFragment();[...n.childNodes].forEach((c,i)=>build(c,sc,kids,key+'.'+i));
+ const want=[...kids.childNodes];const f=document.createDocumentFragment;want.forEach((c,i)=>{if(e.childNodes[i]!==c)e.insertBefore(c,e.childNodes[i]||null)});while(e.childNodes.length>want.length)e.lastChild.remove(); out.appendChild(e)}
+
+class Component extends DCLogic { renderVals() { return {}; } }
+
+const I=new Component();function draw(){const f=document.createDocumentFragment();[...T.content.childNodes].forEach((c,i)=>{if(c.nodeType===1)build(c,I.renderVals(),f,'r'+i)});if(!R.firstChild)R.appendChild(f);else{const a=f.firstChild;if(R.firstChild!==a)R.replaceChildren(a)}}draw();</script></body></html>

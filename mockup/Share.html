@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>Lấy link và đăng story</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@600;800;900&family=Archivo:wght@400;600&display=swap">
+<style>body{margin:0}a{color:#A30F16}a:hover{color:#6E0A0F}</style>
+</head><body><template id="tpl">
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#2A0F0B url(../public/img/day3.jpg) center/cover;font-family:'Archivo',sans-serif;color:#2A0F0B">
+<span style="position:absolute;right:24px;top:14px;line-height:44px;font-size:15px;font-weight:600">Bước 3/3</span><a href="Edit.html" aria-label="Quay lại" style="position:absolute;left:14px;top:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A0F0B" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="position:absolute;left:24px;right:24px;top:56px;margin:0;font:900 40px/1.12 'Phudu',sans-serif;color:#A30F16;">Thiệp xong rồi!</h1><img src="../public/img/story.jpg" alt="Ảnh story: dê ngậm phong bao và mã mở web" style="position:absolute;left:103px;top:116px;width:184px;height:398px;display:block;box-shadow:0 10px 22px rgba(20,4,2,.45);"><div style="position:absolute;left:0;top:536px;width:390px;height:308px;background:#FBF1DF url(../public/img/paper.jpg) top/390px auto;box-shadow:0 -6px 18px rgba(42,15,11,.35)"></div><p style="position:absolute;left:24px;right:24px;top:552px;margin:0;font-size:16px;line-height:1.45;color:#2A0F0B;font-size:15px;text-align:center">Mã ngân hàng nằm trong web, ảnh này không lộ.</p><div style="position:absolute;left:24px;right:24px;top:590px;height:50px;box-sizing:border-box;border:1.5px solid #7A4B3A;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">[tên web]/minh</div><a href="Mess.html" style="position:absolute;left:24px;right:24px;top:656px;height:60px;display:flex;align-items:center;justify-content:center;background:#A30F16;color:#FBF1DF;text-decoration:none;font:800 23px 'Phudu',sans-serif;letter-spacing:.3px">Sao chép link</a><a href="Story.html" style="position:absolute;left:24px;right:24px;top:730px;height:56px;box-sizing:border-box;border:2px solid #A30F16;display:flex;align-items:center;justify-content:center;font:800 20px 'Phudu',sans-serif;color:#A30F16;text-decoration:none">Tải ảnh đăng story</a>
+</div>
+</template><div id="root"></div><script>
+class DCLogic{setState(u){const p=typeof u==='function'?u(this.state):u;this.state={...this.state,...p};draw();}}
+const T=document.getElementById('tpl');const R=document.getElementById('root');
+const get=(p,sc)=>{p=p.trim();if(p==='true')return true;if(p==='false')return false;return p.split('.').reduce((o,k)=>o==null?o:o[k],sc)};
+const whole=/^\{\{([^}]*)\}\}$/;let nodes=new Map();
+function build(n,sc,out,key){ if(n.nodeType===3){out.appendChild(document.createTextNode(n.textContent.replace(/\{\{([^}]*)\}\}/g,(m,p)=>get(p,sc))));return}
+ if(n.nodeType!==1)return; const t=n.localName;
+ if(t==='sc-if'){const v=get(n.getAttribute('value').match(whole)[1],sc);if(v)[...n.childNodes].forEach((c,i)=>build(c,sc,out,key+'.'+i));return}
+ if(t==='sc-for'){const l=get(n.getAttribute('list').match(whole)[1],sc)||[];l.forEach((it,j)=>[...n.childNodes].forEach((c,i)=>build(c,{...sc,[n.getAttribute('as')]:it,$index:j},out,key+'.'+j+'.'+i)));return}
+ let e=nodes.get(key);if(!e){e=n.cloneNode(false);[...e.attributes].forEach(a=>{if(a.name.startsWith('on'))e.removeAttribute(a.name)});nodes.set(key,e)} 
+ [...n.attributes].forEach(a=>{const w=a.value.match(whole);if(a.name.startsWith('on')){e['on'+a.name.slice(2).toLowerCase()]=get(w[1],sc);return} const v=a.value.replace(/\{\{([^}]*)\}\}/g,(m,p)=>{const q=get(p,sc);if(q===undefined)window.BAD=(window.BAD||[]).concat(p);return q});if(e.getAttribute(a.name)!==v)e.setAttribute(a.name,v);if(a.name==='value')e.value=v});
+ const kids=document.createDocumentFragment();[...n.childNodes].forEach((c,i)=>build(c,sc,kids,key+'.'+i));
+ const want=[...kids.childNodes];const f=document.createDocumentFragment;want.forEach((c,i)=>{if(e.childNodes[i]!==c)e.insertBefore(c,e.childNodes[i]||null)});while(e.childNodes.length>want.length)e.lastChild.remove(); out.appendChild(e)}
+
+class Component extends DCLogic { renderVals() { return {}; } }
+
+const I=new Component();function draw(){const f=document.createDocumentFragment();[...T.content.childNodes].forEach((c,i)=>{if(c.nodeType===1)build(c,I.renderVals(),f,'r'+i)});if(!R.firstChild)R.appendChild(f);else{const a=f.firstChild;if(R.firstChild!==a)R.replaceChildren(a)}}draw();</script></body></html>
