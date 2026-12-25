@@ -6,7 +6,7 @@
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/*", "!/assets/*", "!/img/*", "!/og/*", "!/story/*", "!/gif/*"]
+    "run_worker_first": ["/*", "!/assets/*", "!/img/*", "!/og/*", "!/lop/*"]
   },
   // Khi đưa lên mạng: chạy `npx wrangler d1 create openmyluck` rồi dán id thật vào đây
   "d1_databases": [

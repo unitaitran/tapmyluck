@@ -8,7 +8,7 @@ const SERVER = 'http://127.0.0.1:5180'
 
 // Ảnh vẽ sẵn mà đổi thì địa chỉ cũng đổi, máy khách không ghép nền cũ với bố cục mới
 const art = createHash('sha256')
-for (const dir of ['story', 'gif', 'og']) for (const f of readdirSync(`public/${dir}`).sort()) art.update(readFileSync(`public/${dir}/${f}`))
+for (const dir of ['lop', 'og']) for (const f of readdirSync(`public/${dir}`).sort()) art.update(readFileSync(`public/${dir}/${f}`))
 
 export default defineConfig({
   define: { __ART__: JSON.stringify(art.digest('hex').slice(0, 8)) },

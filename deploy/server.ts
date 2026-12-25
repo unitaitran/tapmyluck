@@ -68,7 +68,7 @@ const SAVE_LIMIT = {
 // ---- File của web
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8',
 }
 const ASSETS = {
@@ -79,9 +79,9 @@ const ASSETS = {
     let found = false
     try { found = !path.includes('\0') && file.startsWith(ROOT + sep) && statSync(file).isFile() } catch { /* không có file */ }
     // File thiếu thì báo 404, còn đường dẫn trang thì mở web
-    if (!found && /^\/(assets|img|og|story|gif)\//.test(path)) return new Response('Not found', { status: 404 })
+    if (!found && /^\/(assets|img|og|lop)\//.test(path)) return new Response('Not found', { status: 404 })
     if (!found) file = join(ROOT, 'index.html')
-    const cache = path.startsWith('/assets/') && found ? 'public, max-age=31536000, immutable' : file.endsWith('.html') ? 'no-cache' : /^\/(img|gif)\//.test(path) ? 'public, max-age=86400' : 'public, max-age=3600'
+    const cache = path.startsWith('/assets/') && found ? 'public, max-age=31536000, immutable' : file.endsWith('.html') ? 'no-cache' : /^\/(img|lop)\//.test(path) ? 'public, max-age=86400' : 'public, max-age=3600'
     const body = readFileSync(file)
     return new Response(body, {
       // Có trang đọc link cần biết trước dung lượng mới chịu lấy ảnh

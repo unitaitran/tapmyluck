@@ -5,6 +5,7 @@ import {
   MAX_STICKERS, MAX_STICKER_W, MIN_STICKER_W, QR_BOX, STICKERS, TEMPLATES, lookOf, newCard, withCharacter,
   type Card, type CharacterId, type EffectId, type FaceFrame, type ShapeId, type Sticker, type StickerKind,
 } from '../card/data'
+import type { Word } from '../card/Words'
 import { moveLayer } from '../card/layers'
 import { clamp, useStickerGestures } from '../card/useStickerGestures'
 import { photoFromFile, photoFromSrc, type Photo, type View } from '../lib/facePhoto'
@@ -36,6 +37,8 @@ export function Decorate({ card, setCard }: Props) {
   const tab = tabs.includes(picked) ? picked : 'Sticker'
   const [selected, setSelected] = useState<number | null>(null)
   const added = useRef(0)
+  /** Dòng chữ của mẫu đang sửa */
+  const [wordKey, setWordKey] = useState<Omit<Word, 'text'> | null>(null)
 
   const patch = (p: Partial<Card>) => setCard((c) => ({ ...c, ...p }))
   const edit = (id: number, p: Partial<Sticker>) =>
@@ -52,12 +55,14 @@ export function Decorate({ card, setCard }: Props) {
   const pickCharacter = (id: CharacterId | null) => {
     setCard((c) => withCharacter(c, id))
     setSelected(null)
+    setWordKey(null)
   }
 
   const full = card.stickers.length >= MAX_STICKERS
   // Chạm vào chữ thì mở luôn chỗ sửa chữ, chạm sticker thì về khay sticker
   const select = (id: number | null) => {
     setSelected(id)
+    setWordKey(null)
     const hit = card.stickers.find((s) => s.id === id)
     if (hit?.kind === 'text') setTab('Chữ')
     else if (hit && tab === 'Chữ') setTab('Sticker')
@@ -72,6 +77,7 @@ export function Decorate({ card, setCard }: Props) {
     const id = Math.max(0, ...card.stickers.map((it) => it.id)) + 1
     setCard((c) => ({ ...c, stickers: [...c.stickers, { ...s, id }] }))
     setSelected(id)
+    setWordKey(null)
     setSpark((old) => ({ x: s.x, y: s.y, n: (old?.n ?? 0) + 1 }))
   }
   const sizeOf = (kind: StickerKind) => (kind.startsWith('t_') ? 170 : STICKERS[kind].ratio > 1.5 ? 54 : 88)
@@ -123,6 +129,39 @@ export function Decorate({ card, setCard }: Props) {
     else insert({ kind: 'photo', shape, x: 72, y: 236, w: 108, r: -6 })
   }
   const dropFace = () => setCard((c) => ({ ...c, face: c.face && hasPhotoSticker(c) ? { ...c.face, on: false } : null }))
+
+  const pickWord = (w: Omit<Word, 'text'>) => {
+    setSelected(null)
+    setWordKey(w)
+    setTab('Chữ')
+  }
+  const wordText = (w: Omit<Word, 'text'>) => (w.k === 'caption' ? card.caption : (card.words[w.k] ?? w.base))
+  const word = wordKey && tab === 'Chữ' ? { ...wordKey, text: wordText(wordKey) } : null
+  const writeWord = (text: string | null) => setCard((c) => {
+    if (!wordKey) return c
+    if (wordKey.k === 'caption') return { ...c, caption: text ?? wordKey.base }
+    const { [wordKey.k]: _, ...rest } = c.words
+    return { ...c, words: text === null || text === wordKey.base ? rest : { ...rest, [wordKey.k]: text } }
+  })
+  const pressed = useRef({ x: 0, y: 0 })
+  /** Bấm trúng hoặc sát chữ của mẫu thì mở chỗ sửa. Sticker nằm trên thì sticker được chọn trước */
+  const tapWord = (x: number, y: number) => {
+    if (Math.hypot(x - pressed.current.x, y - pressed.current.y) > 8) return
+    const top = document.elementFromPoint(x, y)
+    const over = top?.closest<HTMLElement>('[data-sticker]')
+    if (top?.closest('.sel') || (over && Number(over.dataset.sticker) !== QR_ID)) return
+    let best: { el: HTMLElement; far: number } | null = null
+    for (const el of stage.current!.querySelectorAll<HTMLElement>('[data-word]')) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      for (const r of el.textContent ? range.getClientRects() : [el.getBoundingClientRect()]) {
+        const far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom))
+        if (far <= 14 && (!best || far < best.far)) best = { el, far }
+      }
+    }
+    const { word: k, base, max } = best?.el.dataset ?? {}
+    if (k) pickWord({ k, base: base ?? '', max: Number(max) })
+  }
 
   const cardRect = () => stage.current?.getBoundingClientRect()
   const drop = (kind: StickerKind, clientX: number, clientY: number) => {
@@ -177,7 +216,7 @@ export function Decorate({ card, setCard }: Props) {
     <main className="deco" inert={!!editor}>
       <div className="deco-stage">
         <div ref={stage} className={`deco-card is-shared${hover ? ' is-over' : ''}`}>
-          <CardView card={card} editing={{ selected, lifted: busy === 'drag', onStickerKey }} {...handlers} />
+          <CardView card={card} editing={{ selected, lifted: busy === 'drag', onStickerKey, word: word?.k ?? null, onWord: pickWord, showWords: tab === 'Chữ' }} {...handlers} onPointerDownCapture={(e) => { pressed.current = { x: e.clientX, y: e.clientY } }} onClick={(e) => e.detail && tapWord(e.clientX, e.clientY)} />
           {spark && (
             <div key={spark.n} className="spark" style={{ left: `${(spark.x / CARD_W) * 100}%`, top: `${(spark.y / CARD_H) * 100}%` }} aria-hidden="true">
               {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ transform: `rotate(${i * 36}deg)` }} />)}
@@ -204,7 +243,7 @@ export function Decorate({ card, setCard }: Props) {
       <section className="deco-panel">
         <div className="deco-tabs" role="tablist">
           {tabs.map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setWordKey(null) }}>
               {t === 'Thẻ' ? (card.withQr ? 'Mã QR' : 'Thẻ lộc') : t}
             </button>
           ))}
@@ -243,6 +282,9 @@ export function Decorate({ card, setCard }: Props) {
 
           {tab === 'Chữ' && (
             <TextTab
+              word={word}
+              onWord={writeWord}
+              hasWords={!!look.slot || (!card.character && card.template !== 'T0')}
               current={current?.kind === 'text' ? current : undefined}
               full={full}
               onAdd={(text) => insert({ kind: 'text', text, font: 'phudu', color: 'red', x: 195, y: 124 + (added.current++ % 3) * 52, w: 150, r: 0 })}

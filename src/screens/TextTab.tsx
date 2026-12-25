@@ -1,14 +1,34 @@
 import { TEXT_COLORS, TEXT_COLOR_IDS, TEXT_FONTS, TEXT_FONT_IDS, TEXT_MAX, type Sticker } from '../card/data'
+import type { Word } from '../card/Words'
 
 const IDEAS = ['Chúc mừng năm mới', 'Tiền vô như nước', 'Học giỏi thi đỗ', 'Vui như dê gặp cỏ', 'Cả nhà bình an']
 
-type Props = { current: Sticker | undefined; full: boolean; onAdd: (text: string) => void; onEdit: (p: Partial<Sticker>) => void }
+type Props = { word: Word | null; onWord: (text: string | null) => void; hasWords: boolean; current: Sticker | undefined; full: boolean; onAdd: (text: string) => void; onEdit: (p: Partial<Sticker>) => void }
 
 /** Viết chữ thẳng lên thiệp. Đang chọn dòng chữ nào thì sửa dòng đó */
-export function TextTab({ current, full, onAdd, onEdit }: Props) {
+export function TextTab({ word, onWord, hasWords, current, full, onAdd, onEdit }: Props) {
+  if (word) {
+    return (
+      <div className="text-tab">
+        <textarea
+          key={word.k}
+          aria-label="Sửa chữ của mẫu"
+          placeholder="Để trống thì chữ này ẩn đi"
+          rows={2}
+          maxLength={word.max}
+          autoFocus
+          onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
+          value={word.text}
+          onChange={(e) => onWord(e.target.value)}
+        />
+        <button type="button" className="btn btn-line text-add" disabled={word.text === word.base} onClick={() => onWord(null)}>Về chữ gốc</button>
+      </div>
+    )
+  }
   if (!current) {
     return (
       <div className="text-tab">
+        {hasWords && <p className="text-hint">Bấm vào chữ trên lì xì để sửa</p>}
         <button type="button" className="btn btn-line text-add" disabled={full} onClick={() => onAdd('')}>Viết chữ lên lì xì</button>
         <div className="text-ideas">
           {IDEAS.map((t) => <button key={t} type="button" disabled={full} onClick={() => onAdd(t)}>{t}</button>)}

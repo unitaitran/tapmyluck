@@ -116,14 +116,3 @@ export const SCENES: Record<TemplateId, Scene> = {
     props: [['dao', 60, 250, 180, -20]], front: [['quat_giay', 320, 590, 130, 8]],
   },
 }
-
-/** Ảnh story khổ 390x693: khung cảnh 390x744 phóng bao nhiêu, dời xuống bao nhiêu để đầu nhân vật nằm dưới dòng chữ */
-export const STORY = {
-  stage: (who: Who | null, extra?: Scene['extra']) => {
-    if (who === 'plush') return { zoom: 0.83, top: 98 }
-    if (who === 'lion') return { zoom: 0.81, top: 94 }
-    if (who === 'wgoat') return { zoom: 0.93, top: 108 }
-    if (who) return { zoom: 0.89, top: 62 }
-    return extra === 'chat' ? { zoom: 0.88, top: 96 } : { zoom: 1.06, top: -14 }
-  },
-}

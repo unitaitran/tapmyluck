@@ -13,6 +13,7 @@ const PARTS: [string, string[]][] = [
   ]],
   ['Ai xem được lì xì', [
     'Ai có link hoặc quét mã trên ảnh story đều xem được. Đăng story công khai thì người lạ cũng thấy QR của bạn.',
+    'Ảnh lưu và ảnh động giống hệt lì xì bạn làm, có cả ảnh mặt bạn đã gắn. Riêng QR nhận tiền được thay bằng mã mở web.',
     'Chỉ dùng ảnh mặt của bạn, hoặc của người đã đồng ý.',
   ]],
   ['Giữ bao lâu', [

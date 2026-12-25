@@ -35,7 +35,7 @@ button.sticker:focus-visible:not(.is-selected) { outline: 2px dashed #f08a00; ou
 
 /* Thiệp chỉ có lời chúc: thẻ đỏ chữ Lộc thay cho mã */
 .qr-card.is-loc { background: url(/img/redpaper.webp) center / cover; }
-.qr-card b { height: 110px; font: 700 62px/104px 'Charm', cursive; color: #ffdf8e; }
+.qr-card b { height: 110px; max-width: 124px; font: 700 62px/104px 'Charm', cursive; color: #ffdf8e; }
 .qr-card.is-loc span { color: #ffdf8e; }
 
 .t1-banner { position: absolute; left: 0; right: 0; top: 444px; height: 76px; background: var(--red); color: var(--paper); font: 900 30px/80px var(--display); text-align: center; }
@@ -44,7 +44,7 @@ button.sticker:focus-visible:not(.is-selected) { outline: 2px dashed #f08a00; ou
 .t2-scroll { top: 36px; width: 80px; height: 448px; padding: 20px 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; font: 700 31px/1.25 'Charm', cursive; color: #ffdf8e; }
 .t2-diamond { left: 135px; top: 70px; width: 120px; height: 120px; transform: rotate(45deg); }
 .t2-loc { position: absolute; left: 115px; top: 92px; width: 160px; text-align: center; font: 700 58px/1.25 'Charm', cursive; color: #ffdf8e; }
-.t2-from { position: absolute; left: 104px; top: 436px; width: 182px; padding: 5px 0; background: #120c0b; text-align: center; font-size: 14px; line-height: 1.4; color: #ffdf8e; white-space: nowrap; overflow: hidden; }
+.t2-from { position: absolute; left: 104px; top: 436px; width: 182px; height: 49.2px; padding: 5px 0; background: #120c0b; text-align: center; font-size: 14px; line-height: 1.4; color: #ffdf8e; }
 
 .t3-title { position: absolute; left: 20px; top: 176px; font: 900 33px/1.12 var(--display); color: #2c1c18; }
 .t3-seal { position: absolute; left: 22px; top: 298px; width: 46px; height: 46px; display: grid; place-items: center; background: #b8281f; color: #f6e7ce; font: 800 19px var(--display); pointer-events: none; }
@@ -56,7 +56,7 @@ button.sticker:focus-visible:not(.is-selected) { outline: 2px dashed #f08a00; ou
 .t5-title { position: absolute; left: 24px; top: 26px; font: 900 46px/1.08 var(--display); }
 .t5-env { position: absolute; left: 208px; top: 338px; width: 120px; height: 67px; transform: rotate(-5deg); box-shadow: 0 10px 22px rgb(20 4 2 / 45%); pointer-events: none; }
 .t5-lip { position: absolute; left: 123px; top: 187px; width: 270px; height: 467px; max-width: none; pointer-events: none; }
-.t5-text { position: absolute; left: 24px; top: 432px; width: 150px; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.t5-text { position: absolute; left: 24px; top: 420px; width: 116px; font-size: 16px; line-height: 1.4; font-weight: 600; }
 
 .t6-title { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font: 600 28px/1.2 'Lexend', sans-serif; }
 
@@ -78,6 +78,16 @@ button.sticker:focus-visible:not(.is-selected) { outline: 2px dashed #f08a00; ou
 .is-live .sticker:nth-of-type(3n + 1) > * { animation-duration: 3.6s; animation-delay: -2.2s; }
 @keyframes wiggle { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg) scale(1.03); } }
 
+/* Chữ của mẫu bấm vào sửa được. Mở tab Chữ thì hiện khung để thấy chỗ nào sửa được */
+.is-editing [data-word] { pointer-events: auto; cursor: text; }
+.is-editing [data-word]:focus-visible { outline: 2px dashed #f08a00; outline-offset: 2px; }
+.is-editing.shows-words [data-word] { outline: 1.5px dashed rgb(240 138 0 / 60%); outline-offset: 1px; }
+.is-editing [data-word][data-picked] { outline: 2.5px solid #f08a00; outline-offset: 2px; }
+.word-empty { font-style: normal; opacity: 0.45; }
+/* Khung ẩn để đo chữ lúc lưu ảnh */
+.paint-host { position: fixed; left: -2000px; top: 0; width: 390px; height: 520px; overflow: hidden; visibility: hidden; }
+.paint-host.is-flat * { transform: none !important; animation: none !important; }
+
 button.sticker.is-selected { outline: none; }
 .sel { position: absolute; border: 0 dashed #f08a00; pointer-events: none; }
 /* Nút góc nhìn 16px nhưng vùng chạm 38px cho dễ bấm */
@@ -98,3 +108,6 @@ button.sticker.is-selected { outline: none; }
 .ask-qr { width: 110px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 3px dashed var(--red); color: var(--red); font: 600 15px var(--text); }
 .ask-qr svg { animation: beat 1.6s ease-in-out infinite; }
 @keyframes beat { 50% { transform: scale(1.22); } }
+
+/* Tin nhắn khách xoá trống thì bỏ luôn bong bóng */
+[data-box]:empty { display: none; }

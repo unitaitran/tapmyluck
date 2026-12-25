@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent } from 'react'
-import { CARD_H, CARD_W, FRAMES, QR_BOX, STICKERS, TEXT_COLORS, TEXT_FONTS, lookOf, stickerSrc, textSize, type Card, type Figure, type Sticker } from './data'
+import { CAPTION_MAX, CAPTION_ONLY, CAPTION_QR, CARD_H, CARD_W, FRAMES, QR_BOX, STICKERS, TEXT_COLORS, TEXT_FONTS, isFar, lipHidden, lookOf, stickerSrc, textSize, type Card, type Figure, type Sticker } from './data'
 import { EffectLayer } from './EffectLayer'
 import { PhotoCut, maskStyle } from './PhotoCut'
 import { QrCode } from './QrCode'
 import { Scaled } from './Scaled'
 import { TemplateArt, TemplateBack } from './TemplateArt'
+import { Words, WordsContext, useWord, type Word } from './Words'
 import './CardView.css'
 import './templates.css'
 import './backgrounds.css'
@@ -18,7 +19,7 @@ type Props = HTMLAttributes<HTMLDivElement> & {
   /** Màn tải QR: chưa có mã thì ô QR là lời mời bấm vào */
   askQr?: boolean
   /** Có thì sticker thành nút chọn và kéo được */
-  editing?: { selected: number | null; lifted: boolean; onStickerKey: (id: number, e: KeyboardEvent) => void }
+  editing?: { selected: number | null; lifted: boolean; onStickerKey: (id: number, e: KeyboardEvent) => void; word: string | null; onWord: (w: Word) => void; showWords: boolean }
 }
 
 /** Thẻ QR dùng chung cách kéo với sticker nên cần một id riêng */
@@ -29,14 +30,12 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
   const { figure, slot, bg, darkText, freeQr } = lookOf(card)
   const box = figure?.box
   const faced = card.face?.on ? figure?.face : undefined
-  // Đã gắn mặt, hoặc dán ảnh che đầu dê, thì mõm không được lòi ra trên ảnh
-  const noLip = !!figure?.face?.body && (!!faced || card.stickers.some((s) => s.kind === 'photo' && !s.back && Math.hypot(s.x - figure.box.left - figure.box.width * 0.544, s.y - figure.box.top - figure.box.height * 0.315) < s.w / 2 + 30))
+  const noLip = lipHidden(card)
   const front = noLip ? null : figure?.front
   const loading = lazy ? 'lazy' : undefined
   const picked = editing && card.stickers.find((s) => s.id === editing.selected)
 
-  // Pháo hoa và đèn trời ở xa nên bay sau lưng nhân vật
-  const farEffect = card.effect === 'fireworks' || card.effect === 'lanterns'
+  const farEffect = isFar(card.effect)
 
   const drawSticker = (s: Sticker, scale: number) => {
       if (s.kind === 'text') return <TextItem key={s.id} s={s} editing={editing} />
@@ -67,7 +66,8 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
     }
 
   return (
-    <Scaled w={CARD_W} h={CARD_H} className={`card${live ? ' is-live' : ''}${editing ? ' is-editing' : ''} ${className}`} {...rest}>
+    <WordsContext.Provider value={{ words: card.words, edit: editing && { picked: editing.word, onPick: editing.onWord } }}>
+    <Scaled w={CARD_W} h={CARD_H} className={`card${live ? ' is-live' : ''}${editing ? ' is-editing' : ''}${editing?.showWords ? ' shows-words' : ''} ${className}`} {...rest}>
       {(scale) => (
         <>
           <CardBackground bg={bg} loading={loading} />
@@ -94,8 +94,8 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
                 transform: `rotate(${slot.angle}deg) scale(${(card.qrSize / 100) * (slot.scale ?? 1)})`,
               }}
             >
-              {!card.withQr ? <b>Lộc</b> : card.qr ? <QrCode text={card.qr} size={110} label="Mã QR nhận lì xì" /> : askQr ? <AskQr /> : <SampleQr />}
-              {!slot.noCaption && <Caption text={card.caption} />}
+              {!card.withQr ? <Words as="b" k="loc" base="Lộc" max={12} /> : card.qr ? <QrCode text={card.qr} size={110} label="Mã QR nhận lì xì" /> : askQr ? <AskQr /> : <SampleQr />}
+              {!slot.noCaption && <Caption text={card.caption} base={card.withQr ? CAPTION_QR : CAPTION_ONLY} />}
             </div>
           )}
 
@@ -115,6 +115,7 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
         </>
       )}
     </Scaled>
+    </WordsContext.Provider>
   )
 }
 
@@ -203,7 +204,8 @@ function TextItem({ s, editing }: { s: Sticker; editing: Props['editing'] }) {
 }
 
 /** Chữ dài thì tự nhỏ lại cho vừa khung */
-function Caption({ text }: { text: string }) {
+function Caption({ text, base }: { text: string; base: string }) {
+  const attrs = useWord({ k: 'caption', base, text, max: CAPTION_MAX })
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
@@ -217,7 +219,7 @@ function Caption({ text }: { text: string }) {
     document.fonts?.ready.then(() => alive && fit())
     return () => { alive = false }
   }, [text])
-  return <span ref={ref}>{text}</span>
+  return <span ref={ref} {...attrs}>{text}</span>
 }
 
 function AskQr() {

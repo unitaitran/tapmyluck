@@ -7,10 +7,8 @@ import { useParallax } from '../motion/useParallax'
 import type { SentLink } from '../lib/cardLink'
 import { DeleteCard, Deleted } from './CardCare'
 import { IN_APP, copy, isIphone } from '../lib/phone'
-import { artOf } from '../lib/art'
 import { useBackClose } from '../lib/useBackClose'
 import { drawStory } from '../lib/story'
-import { cleanName } from '../../shared/name'
 import { SendGif } from './SendGif'
 import './Share.css'
 
@@ -25,11 +23,10 @@ export function Share({ card, link: { url: link, id } }: { card: Card; link: Sen
   useBackClose(!!big, () => setBig(null))
   const room = useParallax<HTMLDivElement>()
   const file = useRef<File | null>(null)
-  const sender = cleanName(card.sender)
 
   useEffect(() => {
     let alive = true
-    drawStory(link, sender, card.template)
+    drawStory(link, card)
       .then((canvas) => {
         if (!alive) return
         // Ảnh dạng data thì nhấn giữ để lưu được trong trình duyệt của app
@@ -38,7 +35,7 @@ export function Share({ card, link: { url: link, id } }: { card: Card; link: Sen
       })
       .catch(() => alive && setFailed(true))
     return () => { alive = false }
-  }, [link, sender, card.template])
+  }, [link, card])
 
   useEffect(() => {
     if (!copied) return
@@ -87,7 +84,7 @@ export function Share({ card, link: { url: link, id } }: { card: Card; link: Sen
         </button>
         <div className="share-row">
           <button type="button" className="share-tile" onClick={() => setSending(true)}>
-            <span><img src={artOf('og', card.template)} alt="" /><i>GIF</i></span>
+            <span>{image && <img src={image} alt="" />}<i>GIF</i></span>
             Gửi ảnh động
           </button>
           <button type="button" className="share-tile" onClick={() => setBig(IN_APP.test(navigator.userAgent) ? 'hold' : 'view')} disabled={!image}>
@@ -106,7 +103,7 @@ export function Share({ card, link: { url: link, id } }: { card: Card; link: Sen
           <button type="button" className="btn share-close" onClick={() => setBig(null)}>Xong</button>
         </div>
       )}
-      {sending && <SendGif template={card.template} link={link} onClose={() => setSending(false)} />}
+      {sending && <SendGif card={card} link={link} still={image} onClose={() => setSending(false)} />}
     </>
   )
 }

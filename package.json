@@ -10,8 +10,7 @@
     "db:local": "wrangler d1 migrations apply openmyluck --local",
     "phone": "vite preview",
     "bao-xau": "node scripts/bao-xau.mjs",
-    "anh-link": "node scripts/anh-link.mjs",
-    "anh-dong": "node scripts/anh-dong.mjs"
+    "anh-link": "node scripts/anh-link.mjs"
   },
   "dependencies": {
     "@fontsource/archivo": "^5.3.1",
@@ -20,6 +19,7 @@
     "@fontsource/phudu": "^5.3.1",
     "@noble/ciphers": "^2.5.0",
     "@noble/hashes": "^2.5.1",
+    "gifenc": "^1.0.3",
     "jsqr": "^1.4.0",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
@@ -30,9 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "gifenc": "^1.0.3",
     "playwright-core": "^1.66.1",
-    "pngjs": "^7.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "wrangler": "^4.177.0"

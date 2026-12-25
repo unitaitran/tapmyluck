@@ -2,6 +2,7 @@ import {
   BACKGROUNDS, CAPTION_MAX, CARD_H, CARD_W, CHARACTERS, EFFECTS, FRAMES, MAX_STICKERS, MAX_STICKER_W, MIN_STICKER_W,
   QR_BOX, SHAPES, STICKERS, TEMPLATES, TEXT_COLORS, TEXT_FONTS, TEXT_MAX, WISH_MAX, type Card, type Sticker,
 } from '../card/data'
+import { WORD_MAX } from '../card/Words'
 import { cleanName } from '../../shared/name'
 import { MAX_FACE } from './facePhoto'
 import { isPaymentQr } from './payment'
@@ -41,5 +42,6 @@ export function parseCard(raw: unknown): Card | null {
     qrAt: at && typeof at === 'object' ? { x: num(at.x, QR_BOX.minX, QR_BOX.maxX, 195), y: num(at.y, QR_BOX.minY, QR_BOX.maxY, 260) } : null,
     wish: String(c.wish ?? '').slice(0, WISH_MAX),
     sender: cleanName(String(c.sender ?? '')),
+    words: Object.fromEntries(Object.entries(c.words && typeof c.words === 'object' ? c.words : {}).filter(([k, v]) => /^[a-z][a-z0-9]{0,4}$/.test(k) && typeof v === 'string').slice(0, 14).map(([k, v]) => [k, (v as string).slice(0, WORD_MAX)])),
   }
 }

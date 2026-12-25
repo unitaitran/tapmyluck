@@ -213,6 +213,8 @@ export type Card = {
   qrAt: { x: number; y: number } | null
   wish: string
   sender: string
+  /** Chữ có sẵn mà khách đã sửa, theo khoá trong TemplateArt. Không có là giữ chữ gốc */
+  words: Record<string, string>
 }
 
 export const MAX_STICKERS = 30
@@ -395,8 +397,8 @@ export function lookOf(card: Card) {
 
 export const WISH_QR = 'Năm Mùi lộc lá đầy chuồng, cho dê nhà mình xin chút lộc nhé!'
 export const WISH_ONLY = 'Năm mới bình an, lộc lá đầy nhà, vui như dê gặp cỏ nhé!'
-const CAPTION_QR = 'Xin lộc nè!'
-const CAPTION_ONLY = 'Năm mới vui vẻ'
+export const CAPTION_QR = 'Xin lộc nè!'
+export const CAPTION_ONLY = 'Năm mới vui vẻ'
 
 export function newCard(template: TemplateId, keep?: Card, withQr: boolean = TEMPLATES[template].hasQr): Card {
   const card: Card = {
@@ -414,6 +416,7 @@ export function newCard(template: TemplateId, keep?: Card, withQr: boolean = TEM
     qrAt: null,
     wish: keep?.wish ?? WISH_QR,
     sender: keep?.sender ?? '',
+    words: {},
   }
   return setWithQr(card, withQr)
 }
@@ -438,3 +441,14 @@ export function addQr(card: Card, qr: string): Card {
 export const hasPhotoSticker = (card: Card) => card.stickers.some((s) => s.kind === 'photo')
 /** Ảnh có đang hiện ở đâu trên thiệp không. Không hiện thì không gửi kèm trong link */
 export const faceShown = (card: Card) => !!card.face && ((card.face.on && !!lookOf(card).figure?.face) || hasPhotoSticker(card))
+
+/** Pháo hoa và đèn trời ở xa nên bay sau lưng nhân vật */
+export const isFar = (effect: EffectId) => effect === 'fireworks' || effect === 'lanterns'
+
+/** Dê trắng đã gắn mặt, hoặc có ảnh dán che đầu, thì mõm không được lòi ra trên ảnh */
+export function lipHidden(card: Card) {
+  const { figure } = lookOf(card)
+  if (!figure?.face?.body) return false
+  const { left, top, width, height } = figure.box
+  return !!card.face?.on || card.stickers.some((s) => s.kind === 'photo' && !s.back && Math.hypot(s.x - left - width * 0.544, s.y - top - height * 0.315) < s.w / 2 + 30)
+}

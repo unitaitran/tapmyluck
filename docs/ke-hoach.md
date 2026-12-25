@@ -58,7 +58,7 @@ Theo đề xuất, Tài không phản đối:
 ## Tài yêu cầu thêm (25/12/2026)
 
 - Màn tải QR hiện đúng mẫu vừa chọn, màn cuối hiện thiệp vừa làm, ảnh story là hình nhỏ bên cạnh nút tải.
-- Mỗi mẫu có cảnh mở bao, phong bao, ảnh xem trước của link và ảnh story riêng (`src/card/scenes.ts`). Sửa cảnh xong thì chạy `npm run anh-link` để vẽ lại ảnh. Server lưu thêm mã mẫu (T0 tới T17) để chọn ảnh xem trước.
+- Mỗi mẫu có cảnh mở bao, phong bao, ảnh xem trước của link riêng (`src/card/scenes.ts`). Sửa cảnh xong thì chạy `npm run anh-link` để vẽ lại ảnh. Server lưu thêm mã mẫu (T0 tới T17) để chọn ảnh xem trước.
 - Chạm vào mẫu là đi tiếp luôn, bỏ nút "Dùng mẫu này".
 - Mẫu trống "Tự thiết kế", kéo được cả thẻ QR.
 - Kéo thả sticker từ khay lên thiệp, viết chữ thẳng lên thiệp.
@@ -83,10 +83,11 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Bóc xong giữ nguyên nền của mẫu. Tiếng xé bao và nhạc tự viết, tạo bằng code (`src/motion/sound.ts`), không dùng nhạc của ai.
 - Link ngắn `/<8 ký tự>`, xem `shared/code.ts`: từ mã tính ra chỗ cất và chìa mở, kho không lưu mã. Link cũ `/t/<id>#<khoá>` vẫn mở được. Đừng bật nhật ký truy cập ở Caddy, vì mã nằm trong đường dẫn.
 - Trên màn hình gọi là "lì xì", không gọi là "thiệp".
-- Ảnh story: mã in trên phong bao (`src/lib/story.ts`, vị trí ở `STORY` trong `src/card/scenes.ts`). Đổi cảnh thì chạy `npm run anh-link`.
+- Ảnh story và ảnh động là đúng tấm lì xì khách thiết kế, chỉ đổi QR ngân hàng thành mã mở web màu đỏ. Vẽ trên máy khách: `src/lib/paintCard.ts` (dùng chung), `src/lib/story.ts`, `src/lib/gif.ts`. Ảnh động thêm hoa rơi, lì xì rơi (`src/card/loop.ts`).
 - Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
 - Nhạc kiểu hộp nhạc, chậm và nhỏ (Tài chê bản gảy đàn cũ là gắt). Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
-- Ảnh động gửi bạn bè: `public/gif`, vẽ bằng `npm run anh-dong` từ `src/screens/ShotGif.tsx`. Đổi cảnh thì phải vẽ lại.
+- `public/lop`: các lớp khung, nền vẽ sẵn để ghép ảnh, vẽ bằng `npm run anh-link -- lop`. Đổi mẫu hay nền thì phải vẽ lại.
+- Mọi chữ trên mẫu đều bấm vào sửa được: viết bằng `Words` (`src/card/Words.tsx`), chữ đã sửa nằm ở `card.words`. Ảnh lưu đọc chữ qua `src/lib/paintWords.ts`. Thêm mẫu mới thì chữ cũng phải dùng `Words`.
 - Dê trắng đã làm mập hơn bằng `scripts/de-map.py` (hình gốc ở `anh-goc/wgoat.webp`). Đổi hình trong `public/img` thì đặt tên mới, vì máy khách giữ hình cũ một ngày.
 - Ảnh story, ảnh động, ảnh xem trước gọi trong web đều qua `src/lib/art.ts` để có dấu phiên bản, tránh ghép nền cũ với bố cục mới.
 - Icon trên tab là bao lì xì, hình gốc `anh-goc/li-xi.svg`.

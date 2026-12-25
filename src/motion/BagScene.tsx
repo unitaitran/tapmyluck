@@ -20,7 +20,7 @@ export function SceneBack({ scene }: { scene: Scene }) {
 }
 
 /** Nhân vật, phong bao và đồ trang trí trong khung 390x744 */
-export function BagScene({ scene, room, onOpen, scale = 1, forQr, children }: { scene: Scene; room?: Ref<HTMLDivElement>; onOpen?: () => void; scale?: number; /** Chừa chỗ trên phong bao để in mã, dùng cho ảnh story */ forQr?: boolean; children?: ReactNode }) {
+export function BagScene({ scene, room, onOpen, scale = 1,  children }: { scene: Scene; room?: Ref<HTMLDivElement>; onOpen?: () => void; scale?: number; children?: ReactNode }) {
   const { who, skin, extra } = scene
   const at = who && STAND[who]
   const figure = who && CHARACTERS[who]
@@ -40,7 +40,7 @@ export function BagScene({ scene, room, onOpen, scale = 1, forQr, children }: { 
         {figure && at && <img className="bag-who" src={figure.body} alt={`${NAMES[who]} bao lì xì`} style={{ left: at.left, top: at.top, width: at.width, height: at.height }} />}
         {/* Chạm thẳng vào phong bao cũng bóc được */}
         <div className="bag-env" onClick={onOpen}>
-          <Envelope3D skin={skin} print={skin && <Print skin={skin} forQr={forQr} />}>{children}</Envelope3D>
+          <Envelope3D skin={skin} print={skin && <Print skin={skin} />}>{children}</Envelope3D>
         </div>
         {figure && at && (at.spread ? [-1, 1].map((side) => (
           <div key={side} className="bag-who bag-hand" style={{ left: side < 0 ? at.left - at.spread! : at.left + at.width / 2 + at.spread!, top: at.top, width: at.width / 2, height: at.height }}>
@@ -54,8 +54,7 @@ export function BagScene({ scene, room, onOpen, scale = 1, forQr, children }: { 
   )
 }
 
-function Print({ skin, forQr }: { skin: Skin; forQr?: boolean }) {
-  if (forQr) return <div className="print is-qr" style={{ color: skin.ink }}><strong>{skin.kind === 'calendar' ? 'Mùng 1' : skin.word}</strong>{skin.small && <span>{skin.kind === 'calendar' ? 'Tết Đinh Mùi' : skin.small}</span>}</div>
+function Print({ skin }: { skin: Skin }) {
   const kind = skin.kind ?? 'ring'
   return (
     <div className={`print is-${kind}`} style={{ color: skin.ink }}>
