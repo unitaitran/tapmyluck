@@ -239,7 +239,7 @@ export function Decorate({ card, setCard }: Props) {
             </>
           )}
 
-          {tab === 'Sticker' && <StickerTray full={full} sizeOf={sizeOf} cardRect={cardRect} onTap={add} onDrop={drop} onHover={setHover} face={card.face?.src ?? null} onPhoto={() => (card.face ? insert({ kind: 'photo', shape: 'circle', x: 72, y: 236, w: 108, r: -6 }) : choosePhoto('circle'))} />}
+          {tab === 'Sticker' && <StickerTray full={full} sizeOf={sizeOf} cardRect={cardRect} onTap={add} onDrop={drop} onHover={setHover} face={card.face?.src ?? null} onPhoto={() => (card.face ? insert({ kind: 'photo', shape: 'circle', x: 72, y: 236, w: 108, r: -6 }) : choosePhoto(ownFace ?? 'circle'))} />}
 
           {tab === 'Chữ' && (
             <TextTab

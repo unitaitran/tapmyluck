@@ -64,7 +64,7 @@ Theo đề xuất, Tài không phản đối:
 - Kéo thả sticker từ khay lên thiệp, viết chữ thẳng lên thiệp.
 - Chỉnh lớp trên dưới cho từng hình, đưa được ra sau lưng nhân vật. QR luôn nằm trên cùng.
 - 18 mẫu, 13 nền, 8 hiệu ứng động khách tự chọn.
-- Gắn mặt khách vào nhân vật (dê bông, bé trai, bé gái, lân) hoặc cắt thành sticker, căn chỉnh bằng tay, không dùng AI. Ảnh thu nhỏ trên máy khách, mã hoá cùng thiệp, không hiện trên ảnh story, ảnh xem trước. Thiệp có ảnh nặng tối đa khoảng 60KB, thiệp thường khoảng 2KB: xem lại dung lượng D1 trước khi ra mắt.
+- Gắn mặt khách vào nhân vật (dê trắng, dê bông, bé trai, bé gái, lân) hoặc cắt thành sticker, căn chỉnh bằng tay, không dùng AI. Ảnh thu nhỏ trên máy khách, mã hoá cùng thiệp, không hiện trên ảnh story, ảnh xem trước. Thiệp có ảnh nặng tối đa khoảng 60KB, thiệp thường khoảng 2KB: xem lại dung lượng D1 trước khi ra mắt.
 - Hiệu ứng: phong bao 3D, thiệp nghiêng có chiều sâu, cánh đào rơi, chuyển màn mượt. Máy bật giảm chuyển động thì tắt hết.
 
 ## Để dành, chưa làm
@@ -84,3 +84,5 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Link ngắn `/<8 ký tự>`, xem `shared/code.ts`: từ mã tính ra chỗ cất và chìa mở, kho không lưu mã. Link cũ `/t/<id>#<khoá>` vẫn mở được. Đừng bật nhật ký truy cập ở Caddy, vì mã nằm trong đường dẫn.
 - Trên màn hình gọi là "lì xì", không gọi là "thiệp".
 - Ảnh story: mã in trên phong bao (`src/lib/story.ts`, vị trí ở `STORY` trong `src/card/scenes.ts`). Đổi cảnh thì chạy `npm run anh-link`.
+- Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
+- Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.

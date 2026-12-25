@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { CHARACTERS, FACE_IDS, SHAPES, SHAPE_IDS, type FaceFrame, type FaceId, type ShapeId } from '../card/data'
+import { CHARACTERS, FACE_IDS, SHAPES, SHAPE_IDS, type FaceFrame, type FaceId, type Figure, type ShapeId } from '../card/data'
 import { PhotoCut, maskStyle } from '../card/PhotoCut'
 import { MAX_TILT, MAX_ZOOM, START, angleOf, cutFace, fit, sizeIn, type Photo, type View } from '../lib/facePhoto'
 import './FaceEditor.css'
@@ -117,6 +117,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
   // Khung nhìn rộng hơn khuôn mặt một chút để thấy cả mũ, tai, sừng
   const side = room * (isShape(frame) ? 0.76 : 0.6)
   const who = isShape(frame) ? null : CHARACTERS[frame]
+  const art = who && (who.face as Figure['face'])?.body
   const [fx, fy, fw] = who ? who.face.at : [0, 0, 1]
   const bodyH = who ? (who.box.height / who.box.width) * 100 : 0
   const whole = who && { left: `${(-fx / fw) * 100}%`, top: `${((-fy * bodyH) / fw)}%`, width: `${100 / fw}%`, height: `${bodyH / fw}%` }
@@ -140,7 +141,7 @@ export function FaceEditor({ photo, view: initial, frame: firstFrame, onSwap, on
         <div ref={hole} className="face-frame" style={{ width: side, height: side, top: who ? '3%' : 0 }}>
           {who && whole ? (
             <>
-              <img className="face-body" src={who.body} alt="" style={whole} />
+              <img className="face-body" src={art ?? who.body} alt="" style={whole} />
               <div className="face-ghost">{pic}</div>
               <div className="face-hole face-mask" style={maskStyle(`url(${who.face.mask})`)}>{inner}</div>
               <img className="face-shade" src={who.face.shade} alt="" style={{ inset: 0, width: '100%', height: '100%' }} />

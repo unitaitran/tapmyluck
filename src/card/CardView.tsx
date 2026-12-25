@@ -28,6 +28,10 @@ export const QR_ID = -1
 export function CardView({ card, editing, live, lazy, askQr, className = '', ...rest }: Props) {
   const { figure, slot, bg, darkText, freeQr } = lookOf(card)
   const box = figure?.box
+  const faced = card.face?.on ? figure?.face : undefined
+  // Đã gắn mặt, hoặc dán ảnh che đầu dê, thì mõm không được lòi ra trên ảnh
+  const noLip = !!figure?.face?.body && (!!faced || card.stickers.some((s) => s.kind === 'photo' && !s.back && Math.hypot(s.x - figure.box.left - figure.box.width * 0.544, s.y - figure.box.top - figure.box.height * 0.315) < s.w / 2 + 30))
+  const front = noLip ? null : figure?.front
   const loading = lazy ? 'lazy' : undefined
   const picked = editing && card.stickers.find((s) => s.id === editing.selected)
 
@@ -70,11 +74,11 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
           {!card.character && <TemplateBack id={card.template} />}
           {farEffect && <EffectLayer effect={card.effect} scale={scale} />}
           {card.stickers.filter((s) => s.back).map((s) => drawSticker(s, scale))}
-          {figure && <img key={figure.body + 'body'} className="card-layer" loading={loading} src={figure.body} alt={figure.alt} style={box} draggable={false} />}
-          {figure?.face && card.face?.on && <Face key={figure.body + 'face'} figure={figure} src={card.face.src} />}
+          {figure && <img key={figure.body + 'body'} className="card-layer" loading={loading} src={faced?.body ?? figure.body} alt={figure.alt} style={box} draggable={false} />}
+          {figure && card.face && faced && <Face key={figure.body + 'face'} figure={figure} src={card.face.src} />}
           {/* Hoa rơi bay dưới chữ của mẫu để không che mất dấu */}
           {!farEffect && <EffectLayer effect={card.effect} scale={scale} />}
-          {!card.character && <TemplateArt id={card.template} sender={card.sender} darkText={darkText} />}
+          {!card.character && <TemplateArt id={card.template} sender={card.sender} darkText={darkText} noLip={noLip} />}
           {card.stickers.filter((s) => !s.back).map((s) => drawSticker(s, scale))}
 
           {slot && (
@@ -95,17 +99,17 @@ export function CardView({ card, editing, live, lazy, askQr, className = '', ...
             </div>
           )}
 
-          {figure?.front && box && (figure.split ? (
+          {figure && front && box && (figure.split ? (
             <>
               <div className="card-half" style={{ left: box.left - 22, top: box.top, width: box.width / 2, height: box.height }}>
-                <img loading={loading} src={figure.front} alt="" style={{ width: box.width, height: box.height }} draggable={false} />
+                <img loading={loading} src={front} alt="" style={{ width: box.width, height: box.height }} draggable={false} />
               </div>
               <div className="card-half" style={{ left: box.left + box.width / 2 + 22, top: box.top, width: box.width / 2, height: box.height }}>
-                <img loading={loading} src={figure.front} alt="" style={{ width: box.width, height: box.height, marginLeft: -box.width / 2 }} draggable={false} />
+                <img loading={loading} src={front} alt="" style={{ width: box.width, height: box.height, marginLeft: -box.width / 2 }} draggable={false} />
               </div>
             </>
           ) : (
-            <img className="card-layer" loading={loading} src={figure.front} alt="" style={box} draggable={false} />
+            <img className="card-layer" loading={loading} src={front} alt="" style={box} draggable={false} />
           ))}
           {picked && <SelectionFrame s={picked} scale={scale} />}
         </>

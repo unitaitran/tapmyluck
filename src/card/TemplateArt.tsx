@@ -17,7 +17,7 @@ export function TemplateBack({ id }: { id: TemplateId }) {
 const CHAT = [['Ê', 0], ['Gì á', 1], ['Năm mới rồi đó', 0], ['Rồi sao', 1], ['Cho xin tí lộc nè', 0]] as const
 
 /** Chữ và khung riêng của từng mẫu, nằm trên nhân vật và dưới sticker */
-export function TemplateArt({ id, sender, darkText }: { id: TemplateId; sender: string; darkText: boolean }) {
+export function TemplateArt({ id, sender, darkText, noLip }: { id: TemplateId; sender: string; darkText: boolean; noLip?: boolean }) {
   const ink = darkText ? '#A30F16' : '#FBF1DF'
   switch (id) {
     case 'T0':
@@ -57,7 +57,7 @@ export function TemplateArt({ id, sender, darkText }: { id: TemplateId; sender: 
         <>
           <h2 className="t5-title" style={{ color: ink }}>Giao thừa<br />an lành</h2>
           <img className="t5-env" src="/img/envl.webp" alt="" draggable={false} />
-          <img className="t5-lip" src="/img/wlip.webp" alt="" draggable={false} />
+          {!noLip && <img className="t5-lip" src="/img/wlip.webp" alt="" draggable={false} />}
           <p className="t5-text" style={{ color: ink }}>Năm mới bình an,<br />nhà mình nhé!</p>
         </>
       )

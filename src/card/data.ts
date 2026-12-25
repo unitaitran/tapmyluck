@@ -50,7 +50,13 @@ export type Figure = {
   split: boolean
   box: Box
   /** Khuôn để gắn mặt khách. at là góc trái, góc trên, bề rộng của ô vuông, tính theo khổ hình */
-  face?: { mask: string; shade: string; at: number[] }
+  face?: {
+    mask: string
+    shade: string
+    at: number[]
+    /** Hình riêng khi có mặt khách: mõm đã bỏ, thay bằng vành lông. Khi đó không vẽ lớp front */
+    body?: string
+  }
 }
 /** Chỗ đặt thẻ QR, thẻ luôn nằm giữa thiệp */
 export type Slot = { top: number; angle: number; left?: number; scale?: number; noCaption?: boolean }
@@ -73,14 +79,14 @@ const KID: Box = { left: 10, top: 104, width: 370, height: 404 }
 export const CHARACTERS = {
   boy: { name: 'Bé trai', alt: 'Bé trai mặc áo dài đỏ cầm mã QR', body: '/img/boy.webp', front: '/img/hands.webp', split: true, box: KID, face: { mask: '/img/mask_boy.webp', shade: '/img/shade_boy.webp', at: [0.2911, 0.2413, 0.4156] }, slot: { top: 326, angle: -2 } },
   girl: { name: 'Bé gái', alt: 'Bé gái mặc áo dài vàng cầm mã QR', body: '/img/girl.webp', front: '/img/hands.webp', split: true, box: KID, face: { mask: '/img/mask_girl.webp', shade: '/img/shade_girl.webp', at: [0.2911, 0.2576, 0.4156] }, slot: { top: 326, angle: 2 } },
-  wgoat: { name: 'Dê trắng', alt: 'Dê trắng ngậm mã QR', body: '/img/wgoat.webp', front: '/img/wlip.webp', split: false, box: { left: -26, top: 26, width: 410, height: 709 }, slot: { top: 256, angle: -4 } },
+  wgoat: { name: 'Dê trắng', alt: 'Dê trắng ngậm mã QR', body: '/img/wgoat.webp', front: '/img/wlip.webp', split: false, box: { left: -26, top: 26, width: 410, height: 709 }, face: { mask: '/img/mask_wgoat.webp', shade: '/img/shade_wgoat.webp', at: [0.4491, 0.1151, 0.3472], body: '/img/wgoat_face.webp' }, slot: { top: 256, angle: -4 } },
   plush: { name: 'Dê bông', alt: 'Dê bông cầm mã QR', body: '/img/plush.webp', front: '/img/plushpaws.webp', split: true, box: KID, face: { mask: '/img/mask_plush.webp', shade: '/img/shade_plush.webp', at: [0.3267, 0.2475, 0.3433] }, slot: { top: 322, angle: 0 } },
   lion: { name: 'Lân', alt: 'Đầu lân ngậm mã QR', body: '/img/lion.webp', front: '/img/lionlip.webp', split: false, box: { left: 0, top: 60, width: 390, height: 426 }, face: { mask: '/img/mask_lion.webp', shade: '/img/shade_lion.webp', at: [0.26, 0.1762, 0.4711] }, slot: { top: 332, angle: -2 } },
 } satisfies Record<string, Character>
 export type CharacterId = keyof typeof CHARACTERS
-/** Nhân vật gắn mặt được. Dê trắng là ảnh chụp nghiêng nên không gắn */
-export type FaceId = 'boy' | 'girl' | 'plush' | 'lion'
-export const FACE_IDS: FaceId[] = ['plush', 'boy', 'girl', 'lion']
+/** Thứ tự nhân vật trong màn gắn mặt */
+export type FaceId = CharacterId
+export const FACE_IDS: FaceId[] = ['wgoat', 'plush', 'boy', 'girl', 'lion']
 export type FaceFrame = FaceId | ShapeId
 export const CHARACTER_IDS = Object.keys(CHARACTERS) as CharacterId[]
 
