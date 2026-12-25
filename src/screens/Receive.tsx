@@ -8,7 +8,7 @@ import { isMine, openLink, type Address } from '../lib/cardLink'
 import { BagScene, SceneBack } from '../motion/BagScene'
 import { Petals } from '../motion/Petals'
 import { calmMotion, useParallax } from '../motion/useParallax'
-import { playOpening, setSound, soundOn, stopSound } from '../motion/sound'
+import { hushWhenHidden, playOpening, setSound, soundOn, stopSound } from '../motion/sound'
 import { Link, transition } from '../router'
 import { DeleteCard, Deleted, ReportCard } from './CardCare'
 import './Receive.css'
@@ -42,12 +42,11 @@ export function Receive({ address }: { address: Address }) {
     return () => { alive = false }
   }, [address])
 
-  // Rời thiệp hoặc chuyển app thì im
+  // Rời trang thì im, chuyển app thì tạm im
   useEffect(() => {
-    const hush = () => document.hidden && stopSound()
-    document.addEventListener('visibilitychange', hush)
+    document.addEventListener('visibilitychange', hushWhenHidden)
     return () => {
-      document.removeEventListener('visibilitychange', hush)
+      document.removeEventListener('visibilitychange', hushWhenHidden)
       stopSound()
     }
   }, [])
