@@ -52,4 +52,4 @@ jobs:
           r="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
           git archive --format=tar.gz -o "$t/a.tar.gz" HEAD src shared worker public migrations deploy index.html package.json package-lock.json tsconfig.json tsconfig.worker.json vite.config.ts
           scp "${o[@]}" "$t/a.tar.gz" "root@$VPS_HOST:/tmp/tapmyluck-$r.tar.gz"
-          ssh "${o[@]}" "root@$VPS_HOST" "bash -s -- '$r' '$SITE_DOMAIN'" < deploy/tren-vps.sh
+          ssh "${o[@]}" "root@$VPS_HOST" "tar -xzOf /tmp/tapmyluck-$r.tar.gz deploy/tren-vps.sh > /tmp/tml-$r.sh && bash /tmp/tml-$r.sh '$r' '$SITE_DOMAIN'; e=\$?; rm -f /tmp/tml-$r.sh; exit \$e" < /dev/null
