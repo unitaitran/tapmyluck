@@ -7,24 +7,29 @@
 .share-card { width: min(100%, clamp(158px, (var(--vh) - 456px) * 0.75, 440px)); --tilt: 5; }
 .share-card .card { box-shadow: 0 10px 24px rgb(20 4 2 / 45%); }
 .share-wish { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
-.share-row { display: flex; align-items: center; gap: 14px; }
-.share-row > div { flex: 1; min-width: 0; }
-.share-row .btn { width: 100%; padding: 8px; font-size: clamp(17px, 5.2vw, 22px); white-space: nowrap; }
-.share-story { flex: none; width: 59px; height: 105px; padding: 0; border: 2px solid #fff; background: #fff; box-shadow: 0 4px 10px rgb(20 4 2 / 35%); transform: rotate(-3deg); cursor: zoom-in; }
-.share-story img { width: 100%; height: 100%; object-fit: cover; }
+.share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.share-tile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px; border: 1.5px solid #7a4b3a; background: #fff; color: inherit; font: inherit; font-size: 15px; font-weight: 700; line-height: 1.25; text-align: left; cursor: pointer; }
+.share-tile:disabled { opacity: 0.6; }
+.share-tile > span { position: relative; flex: none; width: 52px; height: 64px; overflow: hidden; background: #f3dfc4; }
+.share-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.share-tile i { position: absolute; right: 3px; bottom: 3px; padding: 1px 4px; background: #8e0f16; color: #fff; font-size: 11px; font-style: normal; line-height: 1.3; }
 .share .screen-inner { padding-top: 16px; }
 .share-note { margin-top: 6px; font-size: 13px; line-height: 1.35; }
 .share-link { padding: 12px; border: 1.5px solid #7a4b3a; background: #fff; font-size: 15px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: all; -webkit-user-select: all; }
-.share-hold { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgb(42 15 11 / 92%); color: var(--paper); }
+.share-hold { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; background: rgb(42 15 11 / 97%); color: var(--paper); }
 .share-hold p { font-weight: 600; font-size: 17px; }
-.share-hold img { min-height: 0; max-width: 100%; max-height: calc(100vh - 170px); object-fit: contain; -webkit-touch-callout: default; }
+.share-hold img { min-height: 0; max-width: 100%; max-height: calc(100vh - 220px); object-fit: contain; -webkit-touch-callout: default; }
+.share-gif { min-height: 0; aspect-ratio: 3 / 4; height: min(520px, 100vh - 290px); max-width: 100%; overflow: hidden; }
+.share-gif img { display: block; width: 100%; height: 100%; max-height: none; }
+.share-gif .is-waiting { object-fit: cover; opacity: 0.5; }
+.share-again { min-height: 44px; padding: 4px 8px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.share-hold .share-close { min-height: 44px; border-color: rgb(255 246 226 / 45%); background: none; color: inherit; }
 .share-hold .btn { width: 100%; max-width: 340px; }
 @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
   .share .screen-visual { padding: 24px; }
   .share h1 { max-width: none; width: auto; color: var(--paper); text-shadow: 0 2px 14px rgb(42 15 11 / 75%); font-size: clamp(28px, 4vw, 64px); }
   .share-card { width: min(46vw, (var(--vh) - 130px) * 0.75); }
   .share .screen-inner { padding-top: 48px; }
-  .share-row .btn { font-size: clamp(17px, 1.7vw, 26px); }
   .share-wish { -webkit-line-clamp: 2; }
 }
 

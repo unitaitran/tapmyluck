@@ -2,10 +2,12 @@ import { SCENES, STORY } from '../card/scenes'
 import type { TemplateId } from '../card/data'
 import { Scaled } from '../card/Scaled'
 import { BagScene, SceneBack } from '../motion/BagScene'
+import { ShotGif } from './ShotGif'
 
 /** /ve-anh/og/T8 khổ 1200x630, /ve-anh/story/T8 khổ 390x693. Script scripts/anh-link.mjs chụp lại thành ảnh */
 export default function Shot({ path }: { path: string }) {
   const [, , kind, id] = path.split('/')
+  if (kind === 'gif') return <ShotGif id={id as TemplateId} />
   const scene = SCENES[id as TemplateId]
   const story = STORY.stage(scene.who, scene.extra)
   const og = kind === 'og'

@@ -86,3 +86,4 @@ Niêm phong thiệp chờ tới giao thừa có đếm ngược, và lắc đi�
 - Ảnh story: mã in trên phong bao (`src/lib/story.ts`, vị trí ở `STORY` trong `src/card/scenes.ts`). Đổi cảnh thì chạy `npm run anh-link`.
 - Dê trắng gắn mặt được: khuôn lông vẽ bằng `python scripts/khuon-de.py`. Khi có mặt thì đổi sang hình không mõm.
 - Nhạc chạy lặp lại tới khi rời trang hoặc bấm tắt; bấm bật lại là kêu ngay.
+- Ảnh động gửi bạn bè: `public/gif`, vẽ bằng `npm run anh-dong` từ `src/screens/ShotGif.tsx`. Đổi cảnh thì phải vẽ lại.

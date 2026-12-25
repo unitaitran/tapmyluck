@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { calmMotion } from '../motion/useParallax'
 import { CARD_H as H, CARD_W as W, type EffectId } from './data'
 
-type Bit = { x: number; y: number; vx: number; vy: number; s: number; a: number; spin: number; f: number; fs: number; c: string; life: number; max: number }
+export type Bit = { x: number; y: number; vx: number; vy: number; s: number; a: number; spin: number; f: number; fs: number; c: string; life: number; max: number }
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
 const oneOf = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]
 
@@ -12,7 +12,7 @@ const PARTY = ['#e0252f', '#f3c766', '#f39ab0', '#2f9e6b', '#ffffff', '#ff9f45']
 const FIRE = ['#ffd774', '#ff6b5e', '#ff9ecb', '#9be8c1', '#fff2c9']
 
 const sprites = new Map<string, HTMLImageElement>()
-function sprite(name: string) {
+export function sprite(name: string) {
   let img = sprites.get(name)
   if (!img) {
     img = new Image()
@@ -39,7 +39,7 @@ function spawn(e: EffectId, anywhere: boolean): Bit {
   return b
 }
 
-function draw(c: CanvasRenderingContext2D, e: EffectId, b: Bit) {
+export function draw(c: CanvasRenderingContext2D, e: EffectId, b: Bit) {
   c.save()
   c.translate(b.x, b.y)
   c.rotate(b.a)
